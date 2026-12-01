@@ -76,6 +76,7 @@ namespace GPSaveConverter.Tests
         [InlineData("TheOuterWorlds2")]
         [InlineData("DoomTheDarkAges")]
         [InlineData("ShadowOfTheTombRaider")]
+        [InlineData("ToxicCommando")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -3762,6 +3763,110 @@ namespace GPSaveConverter.Tests
         public void ShadowOfTheTombRaider_Save202_IsNotCovered()
         {
             Assert.Equal(Outcome.NoTranslation, ShadowOfTheTombRaider().ToXbox("save202.dat").Outcome);
+        }
+
+        #endregion
+
+        #region John Carpenter's Toxic Commando (#384)
+
+        // The Game Pass version keeps the save in one container, MainConfig, with a blob for each file
+        // under cfg\. The Steam version keeps the same files loose in its config folder, each with a
+        // .backup beside it. Only the progress files both sides have are covered: user_settings.cfg is
+        // settings, and the Steam-only files (achievements.cfg, the progression caches, tutorial.cfg and
+        // others) have no blob on the Game Pass side to replace.
+        private static TranslationSimulator ToxicCommando()
+        {
+            // The tables as posted in #384, from v.0.4.17.
+            string[] blobs =
+            {
+                "achievements_common.cfg", "activityCards.cfg", "user_profile.cfg", "user_progression.cfg",
+                "user_progression_contracts_episodes_walkthrough.cfg", "user_progression_pve_character_progression.cfg",
+                "user_progression_pve_consumables_progression.cfg", "user_progression_pve_episodes_walkthrough.cfg",
+                "user_progression_pve_firearms_progression.cfg", "user_progression_pve_melees_progression.cfg",
+                "user_progression_pve_perks_progression.cfg", "user_progression_pve_profile_customization_progression.cfg",
+                "user_progression_pve_vehicle_progression.cfg", "user_settings.cfg"
+            };
+            var xboxFiles = blobs.Select(b => new XboxFile("MainConfig", "MainConfig", "cfg\\" + b)).ToArray();
+            string[] steamFiles =
+            {
+                "achievements.cfg", "achievements_common.cfg", "activityCards.cfg", "bi_progression.cfg", "pros.cfg",
+                "tutorial.cfg", "user_profile.cfg", "user_progression.cfg", "user_progression_cache.cfg",
+                "user_progression_cache_enemies.cfg", "user_progression_cache_others.cfg",
+                "user_progression_cache_received_dmg.cfg", "user_progression_cache_usages.cfg",
+                "user_progression_pve_character_progression.cfg", "user_progression_pve_consumables_progression.cfg",
+                "user_progression_pve_episodes_walkthrough.cfg", "user_progression_pve_firearms_progression.cfg",
+                "user_progression_pve_melees_progression.cfg", "user_progression_pve_perks_progression.cfg",
+                "user_progression_pve_profile_customization_progression.cfg", "user_progression_pve_vehicle_progression.cfg",
+                "user_settings.cfg"
+            };
+            var nonXboxFiles = steamFiles.Concat(steamFiles.Select(f => f + ".backup")).Concat(new[] { "steam_autocloud.vdf" }).ToArray();
+            return new TranslationSimulator(Profile("ToxicCommando"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("achievements_common.cfg")]
+        [InlineData("activityCards.cfg")]
+        [InlineData("user_profile.cfg")]
+        [InlineData("user_progression.cfg")]
+        [InlineData("user_progression_pve_character_progression.cfg")]
+        [InlineData("user_progression_pve_consumables_progression.cfg")]
+        [InlineData("user_progression_pve_episodes_walkthrough.cfg")]
+        [InlineData("user_progression_pve_firearms_progression.cfg")]
+        [InlineData("user_progression_pve_melees_progression.cfg")]
+        [InlineData("user_progression_pve_perks_progression.cfg")]
+        [InlineData("user_progression_pve_profile_customization_progression.cfg")]
+        [InlineData("user_progression_pve_vehicle_progression.cfg")]
+        public void ToxicCommando_SteamFile_ReplacesXboxBlob(string path)
+        {
+            var toXbox = ToxicCommando().ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("MainConfig", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("MainConfig", toXbox.XboxFile.ContainerName2);
+            Assert.Equal("cfg\\" + path, toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("achievements_common.cfg")]
+        [InlineData("user_profile.cfg")]
+        [InlineData("user_progression.cfg")]
+        [InlineData("user_progression_pve_vehicle_progression.cfg")]
+        public void ToxicCommando_XboxFile_ReplacesSteamFile(string path)
+        {
+            var toNonXbox = ToxicCommando().ToNonXbox(new XboxFile("MainConfig", "MainConfig", "cfg\\" + path));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void ToxicCommando_XboxOnlyContracts_BecomesANewSteamFile()
+        {
+            var toNonXbox = ToxicCommando().ToNonXbox(new XboxFile("MainConfig", "MainConfig", "cfg\\user_progression_contracts_episodes_walkthrough.cfg"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("user_progression_contracts_episodes_walkthrough.cfg", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("user_settings.cfg")]
+        [InlineData("user_profile.cfg.backup")]
+        [InlineData("achievements.cfg")]
+        [InlineData("bi_progression.cfg")]
+        [InlineData("pros.cfg")]
+        [InlineData("tutorial.cfg")]
+        [InlineData("user_progression_cache.cfg")]
+        [InlineData("user_progression_cache_enemies.cfg")]
+        [InlineData("steam_autocloud.vdf")]
+        public void ToxicCommando_SettingsBackupsAndSteamOnlyFiles_AreNotCovered(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, ToxicCommando().ToXbox(path).Outcome);
+        }
+
+        [Fact]
+        public void ToxicCommando_XboxSettings_AreNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, ToxicCommando().ToNonXbox(new XboxFile("MainConfig", "MainConfig", "cfg\\user_settings.cfg")).Outcome);
         }
 
         #endregion
