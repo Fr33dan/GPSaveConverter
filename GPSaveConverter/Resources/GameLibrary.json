@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2026-11-25",
+  "Version": "2026-12-02",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -591,6 +591,19 @@
           "ContainerName1": "saves/${Playline}",
           "ContainerName2": "",
           "NamedRegexGroups": [ "(?<Playline>playline[0-9]+)", "(?<Save>(?:autosave|save|permanent)[0-9]+\\.whs|exit\\.whs)" ]
+        }
+      ]
+    },
+    {
+      "Name": "SILENT HILL f",
+      "PackageName": "KonamiDigitalEntertainmen.SILENTHILLf_168atcksx2mfc",
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "SaveSlot${Slot}\\.sav",
+          "XboxFileID": "Data",
+          "ContainerName1": "SaveSlot${Slot}",
+          "ContainerName2": "SaveSlot${Slot}",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]+|System)" ]
         }
       ]
     }
