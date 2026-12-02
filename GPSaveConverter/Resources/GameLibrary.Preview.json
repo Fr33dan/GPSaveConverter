@@ -599,20 +599,6 @@
       ]
     },
     {
-      "Name": "John Carpenter's Toxic Commando - Windows",
-      "PackageName": "FocusHomeInteractiveSA.BloodRunner_4hny5m903y3g0",
-      "Issues": [ 384 ],
-      "FileTranslations": [
-        {
-          "NonXboxFilename": "${File}\\.cfg",
-          "XboxFileID": "cfg\\\\${File}\\.cfg",
-          "ContainerName1": "MainConfig",
-          "ContainerName2": "MainConfig",
-          "NamedRegexGroups": [ "(?<File>achievements_common|activityCards|user_profile|user_progression|user_progression_(?:pve|contracts)_[a-z_]+)" ]
-        }
-      ]
-    },
-    {
       "Name": "SILENT HILL f",
       "PackageName": "KonamiDigitalEntertainmen.SILENTHILLf_168atcksx2mfc",
       "Issues": [ 386 ],
