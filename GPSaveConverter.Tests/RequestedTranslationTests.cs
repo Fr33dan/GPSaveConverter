@@ -3870,5 +3870,68 @@ namespace GPSaveConverter.Tests
         }
 
         #endregion
+
+        #region SILENT HILL f (#386)
+
+        // Each Game Pass save is a container whose two names are the name of a .sav file in the other
+        // version's save folder, holding one Data blob. SaveSlotSystem goes the same way as the slots.
+        private static TranslationSimulator SilentHillF()
+        {
+            // The tables as posted in #386, from v.0.4.17.
+            var xboxFiles = new[] { "1", "100", "4", "System" }
+                .Select(s => new XboxFile("SaveSlot" + s, "SaveSlot" + s, "Data")).ToArray();
+            var nonXboxFiles = new[]
+            {
+                "SaveSlot1.sav", "SaveSlot100.sav", "SaveSlot101.sav", "SaveSlot102.sav", "SaveSlot2.sav",
+                "SaveSlot3.sav", "SaveSlot4.sav", "SaveSlotSystem.sav"
+            };
+            return new TranslationSimulator(Profile("SilentHillF"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("1")]
+        [InlineData("4")]
+        [InlineData("100")]
+        [InlineData("System")]
+        public void SilentHillF_PCSave_ReplacesXboxData(string slot)
+        {
+            var toXbox = SilentHillF().ToXbox("SaveSlot" + slot + ".sav");
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("SaveSlot" + slot, toXbox.XboxFile.ContainerName1);
+            Assert.Equal("SaveSlot" + slot, toXbox.XboxFile.ContainerName2);
+            Assert.Equal("Data", toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("1")]
+        [InlineData("4")]
+        [InlineData("100")]
+        [InlineData("System")]
+        public void SilentHillF_XboxSave_ReplacesPCFile(string slot)
+        {
+            var toNonXbox = SilentHillF().ToNonXbox(new XboxFile("SaveSlot" + slot, "SaveSlot" + slot, "Data"));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("SaveSlot" + slot + ".sav", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("SaveSlot2.sav")]
+        [InlineData("SaveSlot3.sav")]
+        [InlineData("SaveSlot101.sav")]
+        [InlineData("SaveSlot102.sav")]
+        public void SilentHillF_PCOnlySlot_HasNoXboxContainerYet(string path)
+        {
+            Assert.Equal(Outcome.NoContainer, SilentHillF().ToXbox(path).Outcome);
+        }
+
+        [Fact]
+        public void SilentHillF_OtherXboxBlob_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, SilentHillF().ToNonXbox(new XboxFile("SaveSlot1", "SaveSlot1", "Other")).Outcome);
+        }
+
+        #endregion
     }
 }
