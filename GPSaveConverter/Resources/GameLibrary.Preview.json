@@ -611,6 +611,20 @@
           "NamedRegexGroups": [ "(?<File>achievements_common|activityCards|user_profile|user_progression|user_progression_(?:pve|contracts)_[a-z_]+)" ]
         }
       ]
+    },
+    {
+      "Name": "SILENT HILL f",
+      "PackageName": "KonamiDigitalEntertainmen.SILENTHILLf_168atcksx2mfc",
+      "Issues": [ 386 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "SaveSlot${Slot}\\.sav",
+          "XboxFileID": "Data",
+          "ContainerName1": "SaveSlot${Slot}",
+          "ContainerName2": "SaveSlot${Slot}",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]+|System)" ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "Name": "SILENT HILL f",
+  "PackageName": "KonamiDigitalEntertainmen.SILENTHILLf_168atcksx2mfc",
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "SaveSlot${Slot}\\.sav",
+      "XboxFileID": "Data",
+      "ContainerName1": "SaveSlot${Slot}",
+      "ContainerName2": "SaveSlot${Slot}",
+      "NamedRegexGroups": [ "(?<Slot>[0-9]+|System)" ]
+    }
+  ]
+}
