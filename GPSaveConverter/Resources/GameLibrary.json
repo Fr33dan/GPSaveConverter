@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2026-12-02",
+  "Version": "2026-12-03A",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -591,6 +591,19 @@
           "ContainerName1": "saves/${Playline}",
           "ContainerName2": "",
           "NamedRegexGroups": [ "(?<Playline>playline[0-9]+)", "(?<Save>(?:autosave|save|permanent)[0-9]+\\.whs|exit\\.whs)" ]
+        }
+      ]
+    },
+    {
+      "Name": "John Carpenter's Toxic Commando - Windows",
+      "PackageName": "FocusHomeInteractiveSA.BloodRunner_4hny5m903y3g0",
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${File}\\.cfg",
+          "XboxFileID": "cfg\\\\${File}\\.cfg",
+          "ContainerName1": "MainConfig",
+          "ContainerName2": "MainConfig",
+          "NamedRegexGroups": [ "(?<File>achievements_common|activityCards|user_profile|user_progression|user_progression_(?:pve|contracts)_[a-z_]+)" ]
         }
       ]
     },

@@ -153,6 +153,22 @@
       ]
     },
     {
+      "Name": "Hollow Knight: Silksong",
+      "PackageName": "TeamCherry.HollowKnightSilksong_y4jvztpgccj42",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\Team Cherry\\Hollow Knight Silksong\\<user-id>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 391 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "user${Slot}\\.dat",
+          "XboxFileID": "user${Slot}\\.dat",
+          "ContainerName1": "save${Slot}",
+          "ContainerName2": "save${Slot}",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
+        }
+      ]
+    },
+    {
       "Name": "Like a Dragon: Infinite Wealth",
       "PackageName": "SEGAofAmericaInc.ProjectElvis_s751p9cej88mt",
       "Issues": [ 145 ],
@@ -595,20 +611,6 @@
           "ContainerName1": "Profile",
           "ContainerName2": "Profile",
           "NamedRegexGroups": []
-        }
-      ]
-    },
-    {
-      "Name": "John Carpenter's Toxic Commando - Windows",
-      "PackageName": "FocusHomeInteractiveSA.BloodRunner_4hny5m903y3g0",
-      "Issues": [ 384 ],
-      "FileTranslations": [
-        {
-          "NonXboxFilename": "${File}\\.cfg",
-          "XboxFileID": "cfg\\\\${File}\\.cfg",
-          "ContainerName1": "MainConfig",
-          "ContainerName2": "MainConfig",
-          "NamedRegexGroups": [ "(?<File>achievements_common|activityCards|user_profile|user_progression|user_progression_(?:pve|contracts)_[a-z_]+)" ]
         }
       ]
     }
