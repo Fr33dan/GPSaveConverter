@@ -77,6 +77,7 @@ namespace GPSaveConverter.Tests
         [InlineData("DoomTheDarkAges")]
         [InlineData("ShadowOfTheTombRaider")]
         [InlineData("ToxicCommando")]
+        [InlineData("HollowKnightSilksong")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -3930,6 +3931,115 @@ namespace GPSaveConverter.Tests
         public void SilentHillF_OtherXboxBlob_IsNotCovered()
         {
             Assert.Equal(Outcome.NoTranslation, SilentHillF().ToNonXbox(new XboxFile("SaveSlot1", "SaveSlot1", "Other")).Outcome);
+        }
+
+        #endregion
+
+        #region Hollow Knight: Silksong (#391)
+
+        // Each Game Pass slot N is a container saveN holding the blob userN.dat, the name of the other
+        // version's file. The other version keeps its files in a numbered folder per user, which the
+        // translation leaves to the save location (<user-id>). restoreN holds restore points and an
+        // older version's copy of the save, and sharedData holds sharedData.dat; none is covered yet.
+        private static readonly XboxFile[] SilksongXboxFiles =
+        {
+            // The Xbox table as posted in #391, from v.0.4.17.
+            new XboxFile("restore4", "restore4", "NODELrestoreData1.dat"),
+            new XboxFile("restore4", "restore4", "user4_1.0.30000.dat"),
+            new XboxFile("save4", "save4", "user4.dat"),
+            new XboxFile("sharedData", "sharedData", "sharedData.dat")
+        };
+
+        // The non-Xbox table as posted, with "6144\" in front of every save file because the save
+        // location shown was the folder above the user's own.
+        private static readonly string[] SilksongPostedFiles = new[] { "AppConfig.ini", "Player-prev.log", "Player.log" }
+            .Concat(SilksongUserFolderFiles().Select(f => "6144\\" + f)).ToArray();
+
+        private static string[] SilksongUserFolderFiles()
+        {
+            var files = new List<string> { "shared.dat", "user1.dat", "user1.dat.bak1", "user1_1.0.28650.dat" };
+            files.AddRange(new[] { 1, 12, 25 }.Select(n => "Restore_Points1\\NODELrestoreData" + n + ".dat"));
+            files.AddRange(Enumerable.Range(16, 21).Where(n => n != 25).Select(n => "Restore_Points1\\restoreData" + n + ".dat"));
+            return files.ToArray();
+        }
+
+        /// <summary>The same files, listed from the user's own folder, as the entry's save location gives them.</summary>
+        private static TranslationSimulator Silksong()
+        {
+            return new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongUserFolderFiles());
+        }
+
+        [Fact]
+        public void Silksong_PostedTable_HasTwentySevenFilesInTheUserFolder()
+        {
+            Assert.Equal(27, SilksongUserFolderFiles().Length);
+            Assert.Equal(30, SilksongPostedFiles.Length);
+        }
+
+        [Fact]
+        public void Silksong_PCSlot1_NeedsANewXboxContainer()
+        {
+            // The posted Xbox save has slot 4 only, so the tool asks to create save1 for the PC's slot 1.
+            Assert.Equal(Outcome.NoContainer, Silksong().ToXbox("user1.dat").Outcome);
+
+            string problem;
+            string[] names = Profile("HollowKnightSilksong").Single().NewContainerNames("user1.dat", TranslationSimulator.XboxProfileID, out problem);
+            Assert.Null(problem);
+            Assert.Equal(new[] { "save1", "save1" }, names);
+        }
+
+        [Fact]
+        public void Silksong_XboxSlot4_BecomesANewPCFile()
+        {
+            var toNonXbox = Silksong().ToNonXbox(new XboxFile("save4", "save4", "user4.dat"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("user4.dat", toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void Silksong_SameSlotOnBothSides_ReplacesTheOtherFile()
+        {
+            var simulator = new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongUserFolderFiles().Concat(new[] { "user4.dat" }).ToArray());
+
+            var toXbox = simulator.ToXbox("user4.dat");
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("save4", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("user4.dat", toXbox.XboxFile.FileID);
+
+            var toNonXbox = simulator.ToNonXbox(new XboxFile("save4", "save4", "user4.dat"));
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("user4.dat", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("shared.dat")]
+        [InlineData("user1.dat.bak1")]
+        [InlineData("user1_1.0.28650.dat")]
+        [InlineData("Restore_Points1\\NODELrestoreData1.dat")]
+        [InlineData("Restore_Points1\\restoreData16.dat")]
+        public void Silksong_PCFilesBesideTheSave_AreNotCovered(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, Silksong().ToXbox(path).Outcome);
+        }
+
+        [Theory]
+        [InlineData("restore4", "NODELrestoreData1.dat")]
+        [InlineData("restore4", "user4_1.0.30000.dat")]
+        [InlineData("sharedData", "sharedData.dat")]
+        public void Silksong_XboxFilesBesideTheSave_AreNotCovered(string container, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, Silksong().ToNonXbox(new XboxFile(container, container, blob)).Outcome);
+        }
+
+        [Fact]
+        public void Silksong_SaveListedFromTheFolderAbove_IsNotCovered()
+        {
+            // With the save location left at the folder above the user's own, as in the posted table,
+            // the save is not found. The reporter has to pick the numbered folder.
+            var simulator = new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongPostedFiles);
+
+            Assert.Equal(Outcome.NoTranslation, simulator.ToXbox("6144\\user1.dat").Outcome);
         }
 
         #endregion
