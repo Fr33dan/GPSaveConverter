@@ -79,6 +79,7 @@ namespace GPSaveConverter.Tests
         [InlineData("ToxicCommando")]
         [InlineData("HollowKnightSilksong")]
         [InlineData("OriAndTheWillOfTheWisps")]
+        [InlineData("DuneAwakening")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4126,6 +4127,149 @@ namespace GPSaveConverter.Tests
         public void Ori_SteamFilesBesideTheSave_AreNotCovered(string path)
         {
             Assert.Equal(Outcome.NoTranslation, OriWillOfTheWisps().ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region Dune: Awakening (#303, #304)
+
+        // Each folder of the other version's save is a container: userdatastorage for the top folder,
+        // userdatastorage/<folder> for the ones below it, with no second name, and each file is a blob of
+        // its own name. The prd_i3d containers and prd-i3d folders are caches of online worlds, named
+        // differently on each store, and are not covered.
+        private static readonly string[] DuneSoloFiles =
+        {
+            "CcAndPbeCheckpoint.json", "CharacterData.json", "ClothedAppearance.json", "CurrentDimension",
+            "FactionId.json", "Level.json", "LoreObjectHistory.json", "MostRecentDimension", "WornItems.json"
+        };
+
+        private static readonly string[] DuneClientData =
+        {
+            "03762f54ae8f395c1b657a440c65a855.data", "c3b654a99de63b278451a510c781427a.data",
+            "f7abac98e71721896487ba1b3e115532.data"
+        };
+
+        private static string[] DuneAutosaves()
+        {
+            return Enumerable.Range(0, 10).SelectMany(n => new[] { n + ".bak", n + ".meta" }).ToArray();
+        }
+
+        // The 40 Game Pass files the translation covers, as posted in #303.
+        private static XboxFile[] DuneCoveredXboxFiles()
+        {
+            var files = new List<XboxFile>();
+            foreach (string f in new[] { "CharacterList.json", "LastCharacter.json", "game.db", "game_prepatch.db" })
+                files.Add(new XboxFile("userdatastorage", "", f));
+            foreach (string f in new[] { "326ab402b243d997091e17fb308838b1.data", "c2326036bfe27a416c84a6e1bed1f2cb.data" })
+                files.Add(new XboxFile("userdatastorage/ClientPersistence", "", f));
+            foreach (string f in DuneSoloFiles)
+                files.Add(new XboxFile("userdatastorage/SOLO", "", f));
+            foreach (string f in DuneClientData)
+                files.Add(new XboxFile("userdatastorage/SOLO/ClientPersistence", "", f));
+            foreach (string f in new[] { "DeepDesert_FogOfWarTrail.data", "HaggaBasin_FogOfWarTrail.data" })
+                files.Add(new XboxFile("userdatastorage/SOLO/FogOfWar", "", f));
+            foreach (string f in DuneAutosaves())
+                files.Add(new XboxFile("userdatastorage/autosave", "", f));
+            return files.ToArray();
+        }
+
+        private static XboxFile[] DuneOnlineCacheXboxFiles()
+        {
+            const string cache = "userdatastorage/prd_i3d_jp_tokyo_enlightened_mesa";
+            var files = new List<XboxFile>();
+            foreach (string f in new[] { "CcAndPbeCheckpoint.json", "CharacterData.json", "ClothedAppearance.json", "CurrentDimension",
+                                         "FactionId.json", "Level.json", "MostRecentDimension", "NpeCheckpointId.json", "WornItems.json" })
+                files.Add(new XboxFile(cache, "", f));
+            foreach (string f in DuneClientData)
+                files.Add(new XboxFile(cache + "/ClientPersistence", "", f));
+            files.Add(new XboxFile(cache + "/FogOfWar", "", "HaggaBasin_FogOfWarTrail.data"));
+            return files.ToArray();
+        }
+
+        private static readonly string[] DuneOnlineCacheFolders = { "prd-i3d-hk-hong-kong-old-ayre", "prd-i3d-jp-tokyo-frozen-stratovolcano" };
+
+        private static string[] DuneNonXboxFiles()
+        {
+            var files = new List<string> { "CharacterList.json", "game.db", "game_prepatch.db", "LastCharacter.json" };
+            files.AddRange(DuneAutosaves().Select(f => "autosave\\" + f));
+            files.Add("ClientPersistence\\326ab402b243d997091e17fb308838b1.data");
+            files.Add("ClientPersistence\\c2326036bfe27a416c84a6e1bed1f2cb.data");
+            foreach (string folder in DuneOnlineCacheFolders)
+            {
+                files.AddRange(DuneSoloFiles.Select(f => folder + "\\" + f));
+                files.AddRange(DuneClientData.Select(f => folder + "\\ClientPersistence\\" + f));
+                files.Add(folder + "\\FogOfWar\\HaggaBasin_FogOfWarTrail.data");
+            }
+            files.AddRange(DuneSoloFiles.Select(f => "SOLO\\" + f));
+            files.Add("SOLO\\NpeCheckpointId.json");
+            files.AddRange(DuneClientData.Select(f => "SOLO\\ClientPersistence\\" + f));
+            files.Add("SOLO\\FogOfWar\\HaggaBasin_FogOfWarTrail.data");
+            return files.ToArray();
+        }
+
+        private static TranslationSimulator DuneAwakening()
+        {
+            return new TranslationSimulator(Profile("DuneAwakening"),
+                DuneCoveredXboxFiles().Concat(DuneOnlineCacheXboxFiles()).ToArray(), DuneNonXboxFiles());
+        }
+
+        private static string DunePathFor(XboxFile file)
+        {
+            string folder = file.ContainerName1.Substring("userdatastorage".Length).TrimStart('/').Replace('/', '\\');
+            return folder.Length == 0 ? file.FileID : folder + "\\" + file.FileID;
+        }
+
+        [Fact]
+        public void Dune_CoversTheFortyFilesTheContributorCopied()
+        {
+            Assert.Equal(40, DuneCoveredXboxFiles().Length);
+        }
+
+        [Fact]
+        public void Dune_XboxSave_GoesToTheFileOfTheSameNameInTheMatchingFolder()
+        {
+            var sim = DuneAwakening();
+            foreach (XboxFile file in DuneCoveredXboxFiles())
+            {
+                var toNonXbox = sim.ToNonXbox(file);
+                Assert.Equal(DunePathFor(file), toNonXbox.PathOnDisk);
+                // The Steam save in #303 has no Deep Desert fog of war yet, so that one file is created.
+                Assert.Equal(file.FileID == "DeepDesert_FogOfWarTrail.data" ? Outcome.NewFile : Outcome.ExistingFile, toNonXbox.Outcome);
+            }
+        }
+
+        [Fact]
+        public void Dune_PCSave_ReplacesTheBlobOfTheSameName()
+        {
+            // Each file must land in its own blob, not in the first blob of the container (#304).
+            var sim = DuneAwakening();
+            foreach (XboxFile file in DuneCoveredXboxFiles().Where(f => f.FileID != "DeepDesert_FogOfWarTrail.data"))
+            {
+                var toXbox = sim.ToXbox(DunePathFor(file));
+                Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+                Assert.Equal(file.ContainerName1, toXbox.XboxFile.ContainerName1);
+                Assert.Equal(file.FileID, toXbox.XboxFile.FileID);
+            }
+        }
+
+        [Fact]
+        public void Dune_PCOnlyFile_BecomesANewBlobOfItsOwnName()
+        {
+            var toXbox = DuneAwakening().ToXbox("SOLO\\NpeCheckpointId.json");
+
+            Assert.Equal(Outcome.NewFile, toXbox.Outcome);
+            Assert.Equal("userdatastorage/SOLO", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("NpeCheckpointId.json", toXbox.NewFileID);
+        }
+
+        [Fact]
+        public void Dune_OnlineWorldCaches_AreNotCovered()
+        {
+            var sim = DuneAwakening();
+            foreach (XboxFile file in DuneOnlineCacheXboxFiles())
+                Assert.Equal(Outcome.NoTranslation, sim.ToNonXbox(file).Outcome);
+            foreach (string path in DuneNonXboxFiles().Where(p => p.StartsWith("prd-i3d-")))
+                Assert.Equal(Outcome.NoTranslation, sim.ToXbox(path).Outcome);
         }
 
         #endregion
