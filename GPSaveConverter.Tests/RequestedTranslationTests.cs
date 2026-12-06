@@ -58,6 +58,27 @@ namespace GPSaveConverter.Tests
         [InlineData("Cyberpunk2077")]
         [InlineData("WellDweller")]
         [InlineData("PalworldEveryWorld")]
+        [InlineData("Witcher3")]
+        [InlineData("KingdomHeartsHD1525")]
+        [InlineData("TerribleLizards")]
+        [InlineData("EscapeTheBackrooms")]
+        [InlineData("LikeADragonPirateYakuza")]
+        [InlineData("TheOutlastTrials")]
+        [InlineData("Battletoads")]
+        [InlineData("StateOfDecay2")]
+        [InlineData("PowerWashSimulator2")]
+        [InlineData("StarWarsBattlefront")]
+        [InlineData("BallXPit")]
+        [InlineData("Banishers")]
+        [InlineData("KnightsOfTheOldRepublic")]
+        [InlineData("KingdomComeDeliveranceII")]
+        [InlineData("TotallyReliableDeliveryService")]
+        [InlineData("TheOuterWorlds2")]
+        [InlineData("DoomTheDarkAges")]
+        [InlineData("ShadowOfTheTombRaider")]
+        [InlineData("ToxicCommando")]
+        [InlineData("HollowKnightSilksong")]
+        [InlineData("OriAndTheWillOfTheWisps")]
         [InlineData("DuneAwakening")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
@@ -484,11 +505,17 @@ namespace GPSaveConverter.Tests
 
         #endregion
 
-        #region Final Fantasy VII Remake Intergrade (#180)
+        #region Final Fantasy VII Remake Intergrade (#180, #354)
 
-        // Taken out of testing after #298. The game called a save copied this way corrupted, and with
-        // ff7remakecommon.sav copied too it did not reach its main menu. The tests stay as the record
-        // of what was checked.
+        // Taken out of testing after #298. The Game Pass version called a save copied from Steam
+        // corrupted, and with ff7remakecommon.sav copied too it did not reach its main menu. A warning
+        // covers that direction. Staged again for #354, which copies the other way, from Game Pass to
+        // Steam, which nobody has tried. The save folder now names the Steam account's folder, so the
+        // tool lists it as a profile and the paths start at the save files.
+        //
+        // Taken out of testing again after #354. A user copied from Game Pass to Steam with it, and the
+        // Steam version showed the copied saves with nonsense in them and would not load them. The tests
+        // stay as the record of what was checked.
 
         private static TranslationSimulator FinalFantasyVIIRemake()
         {
@@ -530,6 +557,53 @@ namespace GPSaveConverter.Tests
 
             Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
             Assert.Equal("ff7remake" + slot + ".sav", toNonXbox.RelativePath);
+        }
+
+        private static TranslationSimulator FinalFantasyVIIRemakeFromGamePass()
+        {
+            // The tables posted in #354, from v.0.4.17, with the Steam account's folder taken off the
+            // front of each path: the save location now ends in that folder. The Steam version has not
+            // saved in a slot yet, only its common and device files.
+            var xboxFiles = new[] { "ff7remake000", "ff7remake001", "ff7remake002", "ff7remakecommon" }
+                                      .Select(container => new XboxFile(container, container, "Data")).ToArray();
+            var nonXboxFiles = new[] { "ff7remakecommon.sav", "ff7remakedevice.sav", "steam_autocloud.vdf" };
+
+            return new TranslationSimulator(Profile("FinalFantasyVIIRemakeIntergrade"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("000")]
+        [InlineData("001")]
+        [InlineData("002")]
+        public void FinalFantasyVIIRemake_FromGamePass_SlotBecomesANewSteamFile(string slot)
+        {
+            var toNonXbox = FinalFantasyVIIRemakeFromGamePass().ToNonXbox(new XboxFile("ff7remake" + slot, "ff7remake" + slot, "Data"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("ff7remake" + slot + ".sav", toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void FinalFantasyVIIRemake_FromGamePass_CommonReplacesTheSteamOne()
+        {
+            var toNonXbox = FinalFantasyVIIRemakeFromGamePass().ToNonXbox(new XboxFile("ff7remakecommon", "ff7remakecommon", "Data"));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("ff7remakecommon.sav", toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("ff7remakedevice.sav")]
+        [InlineData("steam_autocloud.vdf")]
+        public void FinalFantasyVIIRemake_FromGamePass_OtherSteamFilesAreNotCovered(string file)
+        {
+            Assert.Equal(Outcome.NoTranslation, FinalFantasyVIIRemakeFromGamePass().ToXbox(file).Outcome);
+        }
+
+        [Fact]
+        public void FinalFantasyVIIRemake_DotInTheName_IsNotAnyCharacter()
+        {
+            Assert.Equal(Outcome.NoTranslation, FinalFantasyVIIRemakeFromGamePass().ToXbox("ff7remakecommonxsav").Outcome);
         }
 
         [Theory]
@@ -1848,7 +1922,7 @@ namespace GPSaveConverter.Tests
 
         #endregion
 
-        #region PlateUp! (#277)
+        #region PlateUp! (#277, #351)
 
         private static readonly string[] PlateUpXboxBlobs =
         {
@@ -1919,6 +1993,55 @@ namespace GPSaveConverter.Tests
         public void PlateUp_LogsAndSteamFiles_AreLeftAlone(string path)
         {
             Assert.Equal(Outcome.NoTranslation, PlateUp().ToXbox(path).Outcome);
+        }
+
+        private static TranslationSimulator PlateUpSecondReport()
+        {
+            // The tables posted in #351, copying from Game Pass to Steam. Besides what #277 showed, the
+            // Xbox container holds saves under Full\3 and Full\4, a Preferences folder, the old single-file
+            // SaveBlob (#81) and fsim_status.txt. The Steam folder has no Full or Preferences folder.
+            string[] blobs =
+            {
+                "Full\\1\\1722643027.plateupsave", "Full\\1\\1722643044.plateupsave", "Full\\3\\1710018085.plateupsave", "Full\\3\\1710018330.plateupsave",
+                "Full\\4\\1710092329.plateupsave", "Full\\4\\1710092499.plateupsave", "Preferences\\1767922721.plateupsave", "Preferences\\1767922722.plateupsave",
+                "Profile\\1722398043.plateupsave", "Profile\\1722398045.plateupsave", "Profile\\1767922695.plateupsave", "Profile\\1767922696.plateupsave",
+                "Progress\\1734493596.plateupsave", "Progress\\1734493845.plateupsave", "Progress\\1767922708.plateupsave", "Progress\\1794722092.plateupsave",
+                "Progress\\1794722309.plateupsave", "SaveBlob", "fsim_status.txt"
+            };
+            var xboxFiles = blobs.Select(blob => new XboxFile("SaveContainer", "Game Save", blob)).ToArray();
+            var nonXboxFiles = new[]
+            {
+                "Player-prev.log", "Player.log", "steam_autocloud.vdf", "Profile\\1767836625.plateupsave",
+                "Profile\\1767836629.plateupsave", "Profile\\1767836633.plateupsave", "Profile\\1767836638.plateupsave", "Profile\\1767836640.plateupsave",
+                "Progress\\1767836359.plateupsave", "Progress\\1767836448.plateupsave", "Progress\\1767836700.plateupsave", "Progress\\1767838852.plateupsave",
+                "Progress\\1767925196.plateupsave"
+            };
+
+            return new TranslationSimulator(Profile("PlateUp"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("Full\\3\\1710018330.plateupsave")]
+        [InlineData("Full\\4\\1710092499.plateupsave")]
+        [InlineData("Profile\\1767922696.plateupsave")]
+        [InlineData("Progress\\1794722309.plateupsave")]
+        public void PlateUp_SecondReport_XboxFile_GoesToTheSamePathOnSteam(string blob)
+        {
+            var toNonXbox = PlateUpSecondReport().ToNonXbox(new XboxFile("SaveContainer", "Game Save", blob));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(blob, toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("Preferences\\1767922721.plateupsave")]
+        [InlineData("SaveBlob")]
+        [InlineData("fsim_status.txt")]
+        public void PlateUp_SecondReport_PreferencesAndOldBlob_AreNotCovered(string blob)
+        {
+            var toNonXbox = PlateUpSecondReport().ToNonXbox(new XboxFile("SaveContainer", "Game Save", blob));
+
+            Assert.Equal(Outcome.NoTranslation, toNonXbox.Outcome);
         }
 
         #endregion
@@ -2347,6 +2470,1806 @@ namespace GPSaveConverter.Tests
         public void PalworldEveryWorld_SteamBackupsAndCloudFile_AreLeftAlone(string steamPath)
         {
             Assert.Equal(Outcome.NoTranslation, PalworldEveryWorld().ToXbox(steamPath).Outcome);
+        }
+
+        #endregion
+
+        #region The Witcher 3: Wild Hunt – Game of the Year Edition (#305)
+
+        private static TranslationSimulator Witcher3()
+        {
+            // Part of the tables posted in #305. Each Game Pass save is a container named after it, with
+            // the first number of the name as its second name, holding the blobs con, meta, sav and scr.
+            // The other store keeps each save as a .sav file with a .png beside it. No save has the same
+            // name on both sides, so a save copied to Game Pass needs a container of its own.
+            string[] containers =
+            {
+                "AutoSave_53db9_7ea49c00_5e8c9b7", "CheckPoint_55607_7ea4d400_521cee6",
+                "ManualSave_55607_7ea4f400_36208f7", "ManualSave_55607_7ea4f400_3624441"
+            };
+            var xboxFiles = containers
+                .SelectMany(c => new[] { "con", "meta", "sav", "scr" }.Select(blob => new XboxFile(c, c.Split('_')[1], blob)))
+                .Concat(new[] { new XboxFile("input", "input", "str"), new XboxFile("settings", "settings", "str") })
+                .ToArray();
+            var nonXboxFiles = new[]
+            {
+                "ManualSave_100056_7e104000_3c6a2f4.png", "ManualSave_100056_7e104000_3c6a2f4.sav",
+                "ManualSave_55607_7e103c00_5c805de.png", "ManualSave_55607_7e103c00_5c805de.sav",
+                "ManualSave_fff7b_7e103c00_599d695.png", "ManualSave_fff7b_7e103c00_599d695.sav",
+                "ready for kovir.png", "ready for kovir.sav"
+            };
+            return new TranslationSimulator(Profile("Witcher3"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("ManualSave_100056_7e104000_3c6a2f4", "100056")]
+        [InlineData("ManualSave_55607_7e103c00_5c805de", "55607")]
+        [InlineData("ManualSave_fff7b_7e103c00_599d695", "fff7b")]
+        public void Witcher3_PCSave_GoesIntoANewContainerNamedAfterIt(string save, string id)
+        {
+            // ManualSave_55607_... on PC is not the Game Pass save ManualSave_55607_7ea4f400_..., though
+            // both start with 55607.
+            Assert.Equal(Outcome.NoContainer, Witcher3().ToXbox(save + ".sav").Outcome);
+
+            string problem;
+            string[] names = Profile("Witcher3").First().NewContainerNames(save + ".sav", TranslationSimulator.XboxProfileID, out problem);
+            Assert.True(names != null, problem);
+            Assert.Equal(new[] { save, id }, names);
+        }
+
+        [Theory]
+        [InlineData("AutoSave_53db9_7ea49c00_5e8c9b7", "53db9")]
+        [InlineData("CheckPoint_55607_7ea4d400_521cee6", "55607")]
+        [InlineData("ManualSave_55607_7ea4f400_36208f7", "55607")]
+        public void Witcher3_GamePassSave_BecomesASavFileOfTheSameName(string container, string id)
+        {
+            var toNonXbox = Witcher3().ToNonXbox(new XboxFile(container, id, "sav"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(container + ".sav", toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("ManualSave_55607_7ea4f400_36208f7", "55607", "con")]
+        [InlineData("ManualSave_55607_7ea4f400_36208f7", "55607", "meta")]
+        [InlineData("ManualSave_55607_7ea4f400_36208f7", "55607", "scr")]
+        [InlineData("input", "input", "str")]
+        [InlineData("settings", "settings", "str")]
+        public void Witcher3_OtherXboxFiles_AreLeftAlone(string container1, string container2, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, Witcher3().ToNonXbox(new XboxFile(container1, container2, blob)).Outcome);
+        }
+
+        [Theory]
+        [InlineData("ManualSave_55607_7e103c00_5c805de.png")]
+        [InlineData("ready for kovir.sav")]
+        [InlineData("ready for kovir.png")]
+        public void Witcher3_PicturesAndNamedSaves_AreLeftAlone(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, Witcher3().ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region KINGDOM HEARTS -HD 1.5+2.5 ReMIX- (#308)
+
+        // Taken out of testing after #308. The reporter copied KHFM_WW.png into the Game Pass
+        // version, and the save was missing in the game. The tests stay as the record of what was
+        // checked.
+
+        private static readonly XboxFile KingdomHeartsKH1Save = new XboxFile("KH1SaveData/SAVE0.DAT", "KH1SaveData/SAVE0.DAT", "KH1SaveData/SAVE0.DAT");
+
+        private static TranslationSimulator KingdomHeartsHD1525()
+        {
+            // The tables posted in #308. On Game Pass each game of the collection keeps a container
+            // named <game>SaveData/SAVE0.DAT, with the same name three times. The Steam version keeps
+            // a .png per game: KHFM_WW.png for Kingdom Hearts Final Mix, which is KH1. Only KH1 has a
+            // save on both sides, so only it is paired.
+            var xboxFiles = new[]
+            {
+                KingdomHeartsKH1Save,
+                new XboxFile("KH1SaveData/TitleLaunchHistory.DAT", "KH1SaveData/TitleLaunchHistory.DAT", "KH1SaveData/TitleLaunchHistory.DAT"),
+                new XboxFile("MareSaveData/SAVE0.DAT", "MareSaveData/SAVE0.DAT", "MareSaveData/SAVE0.DAT"),
+                new XboxFile("MareSaveData/TitleLaunchHistory.DAT", "MareSaveData/TitleLaunchHistory.DAT", "MareSaveData/TitleLaunchHistory.DAT"),
+                new XboxFile("config1525.dat", "config1525.dat", "config1525.dat")
+            };
+            var nonXboxFiles = new[] { "config1525.dat", "KH1.5+2.5_system_WW.png", "KHFM_WW.png", "KHIIFM_WW.png", "steam_autocloud.vdf" };
+
+            return new TranslationSimulator(Profile("KingdomHeartsHD1525"), xboxFiles, nonXboxFiles);
+        }
+
+        [Fact]
+        public void KingdomHeartsHD1525_KH1Save_MapsBothWays()
+        {
+            TranslationSimulator game = KingdomHeartsHD1525();
+
+            var toXbox = game.ToXbox("KHFM_WW.png");
+            var toNonXbox = game.ToNonXbox(KingdomHeartsKH1Save);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(KingdomHeartsKH1Save.ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("KHFM_WW.png", toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("KHIIFM_WW.png")]
+        [InlineData("KH1.5+2.5_system_WW.png")]
+        [InlineData("config1525.dat")]
+        [InlineData("steam_autocloud.vdf")]
+        public void KingdomHeartsHD1525_OtherSteamFiles_AreLeftAlone(string path)
+        {
+            // KH2's save has no container on Game Pass yet, and the system file and settings have no
+            // counterpart there that the posted names show.
+            Assert.Equal(Outcome.NoTranslation, KingdomHeartsHD1525().ToXbox(path).Outcome);
+        }
+
+        [Theory]
+        [InlineData("KH1SaveData/TitleLaunchHistory.DAT")]
+        [InlineData("MareSaveData/SAVE0.DAT")]
+        [InlineData("config1525.dat")]
+        public void KingdomHeartsHD1525_OtherXboxFiles_AreLeftAlone(string name)
+        {
+            Assert.Equal(Outcome.NoTranslation, KingdomHeartsHD1525().ToNonXbox(new XboxFile(name, name, name)).Outcome);
+        }
+
+        #endregion
+
+        #region Terrible Lizards (#315)
+
+        private static readonly XboxFile TerribleLizardsSave1 = new XboxFile("save1", "save1", "Data");
+
+        private static TranslationSimulator TerribleLizards()
+        {
+            // The tables posted in #315. The Game Pass save is a container named save1, twice, holding
+            // one blob, Data. The Steam version keeps Saved\SaveGames\save1.sav, beside settings, crash
+            // reporter files and a shader cache, which are left out.
+            var xboxFiles = new[] { TerribleLizardsSave1 };
+            var nonXboxFiles = new[]
+            {
+                "Saved\\terrible_lizards_PCD3D_SM6.upipelinecache",
+                "Saved\\Config\\CrashReportClient\\UECC-Windows-005130004897060F6902FEBF0F04A895\\CrashReportClient.ini",
+                "Saved\\Config\\CrashReportClient\\UECC-WinGDK-C1C8B83542FA42FEE1F546995B4F2907\\CrashReportClient.ini",
+                "Saved\\Config\\Windows\\GameUserSettings.ini",
+                "Saved\\Config\\WinGDK\\GameUserSettings.ini",
+                "Saved\\SaveGames\\save1.sav"
+            };
+
+            return new TranslationSimulator(Profile("TerribleLizards"), xboxFiles, nonXboxFiles);
+        }
+
+        [Fact]
+        public void TerribleLizards_Save1_MapsBothWays()
+        {
+            TranslationSimulator game = TerribleLizards();
+
+            var toXbox = game.ToXbox("Saved\\SaveGames\\save1.sav");
+            var toNonXbox = game.ToNonXbox(TerribleLizardsSave1);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(TerribleLizardsSave1.ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("Saved\\SaveGames\\save1.sav", toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void TerribleLizards_SteamOnlySlot_CanHaveAContainerMade()
+        {
+            // No such slot was posted. It checks that the container names spell out one name.
+            Assert.Equal(Outcome.NoContainer, TerribleLizards().ToXbox("Saved\\SaveGames\\save2.sav").Outcome);
+
+            string problem;
+            string[] names = Profile("TerribleLizards").Single().NewContainerNames("Saved\\SaveGames\\save2.sav", TranslationSimulator.XboxProfileID, out problem);
+            Assert.True(names != null, problem);
+            Assert.Equal(new[] { "save2", "save2" }, names);
+        }
+
+        [Theory]
+        [InlineData("Saved\\terrible_lizards_PCD3D_SM6.upipelinecache")]
+        [InlineData("Saved\\Config\\CrashReportClient\\UECC-Windows-005130004897060F6902FEBF0F04A895\\CrashReportClient.ini")]
+        [InlineData("Saved\\Config\\Windows\\GameUserSettings.ini")]
+        [InlineData("Saved\\Config\\WinGDK\\GameUserSettings.ini")]
+        [InlineData("save1.sav")]
+        public void TerribleLizards_OtherSteamFiles_AreLeftAlone(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, TerribleLizards().ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region Escape the Backrooms (#318)
+
+        private static XboxFile EscapeTheBackroomsContainer(string name)
+        {
+            return new XboxFile(name, name, "Data");
+        }
+
+        private static TranslationSimulator EscapeTheBackrooms()
+        {
+            // The second set of tables posted in #318, from the Steam save folder. Each Game Pass file is a
+            // container named after it, twice, holding one blob, Data. The Steam version keeps <name>.sav.
+            // Only the saves are paired: MAINSAVE and the MULTIPLAYER_ runs, not the settings or the list
+            // of blocked players.
+            var xboxFiles = new[] { "BlockedPlayers", "CostumeSettings", "GameSettings_SaveSlot", "MAINSAVE", "MULTIPLAYER_GENSAVE1_Normal", "MULTIPLAYER_Solo_Easy" }
+                .Select(EscapeTheBackroomsContainer).ToArray();
+            var nonXboxFiles = new[] { "BlockedPlayers.sav", "GameSettings_SaveSlot.sav", "MAINSAVE.sav", "MULTIPLAYER_GENSAVE0_Normal.sav", "steam_autocloud.vdf" };
+
+            return new TranslationSimulator(Profile("EscapeTheBackrooms"), xboxFiles, nonXboxFiles);
+        }
+
+        [Fact]
+        public void EscapeTheBackrooms_MainSave_MapsBothWays()
+        {
+            TranslationSimulator game = EscapeTheBackrooms();
+
+            var toNonXbox = game.ToNonXbox(EscapeTheBackroomsContainer("MAINSAVE"));
+            var toXbox = game.ToXbox("MAINSAVE.sav");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("MAINSAVE.sav", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(EscapeTheBackroomsContainer("MAINSAVE").ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("MULTIPLAYER_GENSAVE1_Normal")]
+        [InlineData("MULTIPLAYER_Solo_Easy")]
+        public void EscapeTheBackrooms_GamePassOnlySave_BecomesASavFileOfTheSameName(string name)
+        {
+            var toNonXbox = EscapeTheBackrooms().ToNonXbox(EscapeTheBackroomsContainer(name));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(name + ".sav", toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void EscapeTheBackrooms_SteamOnlySave_GetsAContainerOfItsName()
+        {
+            Assert.Equal(Outcome.NoContainer, EscapeTheBackrooms().ToXbox("MULTIPLAYER_GENSAVE0_Normal.sav").Outcome);
+
+            string problem;
+            string[] names = Profile("EscapeTheBackrooms").Single().NewContainerNames("MULTIPLAYER_GENSAVE0_Normal.sav", TranslationSimulator.XboxProfileID, out problem);
+            Assert.True(names != null, problem);
+            Assert.Equal(new[] { "MULTIPLAYER_GENSAVE0_Normal", "MULTIPLAYER_GENSAVE0_Normal" }, names);
+        }
+
+        [Theory]
+        [InlineData("BlockedPlayers")]
+        [InlineData("CostumeSettings")]
+        [InlineData("GameSettings_SaveSlot")]
+        public void EscapeTheBackrooms_SettingsOnGamePass_AreLeftAlone(string name)
+        {
+            Assert.Equal(Outcome.NoTranslation, EscapeTheBackrooms().ToNonXbox(EscapeTheBackroomsContainer(name)).Outcome);
+        }
+
+        [Theory]
+        [InlineData("BlockedPlayers.sav")]
+        [InlineData("GameSettings_SaveSlot.sav")]
+        [InlineData("steam_autocloud.vdf")]
+        public void EscapeTheBackrooms_SettingsOnSteam_AreLeftAlone(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, EscapeTheBackrooms().ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region Like a Dragon: Pirate Yakuza in Hawaii (#326)
+
+        // Taken out of testing after #326. The reporter copied the saves from Game Pass to Steam with this
+        // translation, and the Steam version loaded none of them; an earlier copy of their own gave a black
+        // screen. The tests stay as the record of what was checked.
+
+        // The same studio's scheme as Infinite Wealth (#145): a container per slot holding a data and an icon blob.
+        private const string PirateYakuzaSave001 = "5803050378bf0100402690014300ee05ac020000";
+        private const string PirateYakuzaSave002 = "5803050355d10100ffe104068600260687020000";
+
+        private static TranslationSimulator PirateYakuza()
+        {
+            // Container Name 2 is a long value that differs for every save.
+            var slots = new Dictionary<string, string>
+            {
+                { "save001", PirateYakuzaSave001 },
+                { "save002", PirateYakuzaSave002 },
+                { "save031", "5803050361d80100ffe104068600260687020000" },
+                { "save032", "58030503f5dd01001882ba068600330687020000" },
+                { "save033", "5803050332cb0100402690018600330687020000" }
+            };
+            var xboxFiles = slots.SelectMany(s => new[] { new XboxFile("save/" + s.Key + "/data.sav", s.Value, "data"), new XboxFile("save/" + s.Key + "/data.sav", s.Value, "icon") })
+                                 .Concat(new[] { new XboxFile("save/system/data.sys", "displayName", "data") })
+                                 .ToArray();
+            var nonXboxFiles = new[]
+            {
+                "steam_autocloud.vdf", "save001\\data.sav", "save001\\save001_icon0.dds", "save031\\data.sav", "save031\\save031_icon0.dds",
+                "save032\\data.sav", "save032\\save032_icon0.dds", "system\\data.sys"
+            };
+            return new TranslationSimulator(Profile("LikeADragonPirateYakuza"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("save/save001/data.sav", PirateYakuzaSave001, "data", "save001\\data.sav")]
+        [InlineData("save/save001/data.sav", PirateYakuzaSave001, "icon", "save001\\save001_icon0.dds")]
+        [InlineData("save/save031/data.sav", "5803050361d80100ffe104068600260687020000", "data", "save031\\data.sav")]
+        [InlineData("save/save032/data.sav", "58030503f5dd01001882ba068600330687020000", "icon", "save032\\save032_icon0.dds")]
+        [InlineData("save/system/data.sys", "displayName", "data", "system\\data.sys")]
+        public void PirateYakuza_FileOnBothSides_MapsBothWays(string container1, string container2, string fileID, string steamPath)
+        {
+            TranslationSimulator game = PirateYakuza();
+
+            var toNonXbox = game.ToNonXbox(new XboxFile(container1, container2, fileID));
+            var toXbox = game.ToXbox(steamPath);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(steamPath, toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(container1, toXbox.XboxFile.ContainerName1);
+            Assert.Equal(container2, toXbox.XboxFile.ContainerName2);
+            Assert.Equal(fileID, toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("data", "save002\\data.sav")]
+        [InlineData("icon", "save002\\save002_icon0.dds")]
+        public void PirateYakuza_XboxOnlySlot_IsCreatedInItsOwnFolder(string fileID, string expectedPath)
+        {
+            var result = PirateYakuza().ToNonXbox(new XboxFile("save/save002/data.sav", PirateYakuzaSave002, fileID));
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal(expectedPath, result.PathOnDisk);
+        }
+
+        [Fact]
+        public void PirateYakuza_SteamCloudFile_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, PirateYakuza().ToXbox("steam_autocloud.vdf").Outcome);
+        }
+
+        [Fact]
+        public void PirateYakuza_SlotWithNoXboxContainer_CannotBeCopiedToXbox()
+        {
+            // Not in the posted tables: a slot saved only on Steam.
+            Assert.Equal(Outcome.NoContainer, PirateYakuza().ToXbox("save050\\data.sav").Outcome);
+        }
+
+        #endregion
+
+        #region The Outlast Trials (#333)
+
+        // Taken out of testing after #333. The reporter copied both files from Steam into the Game Pass
+        // version with the game and the Xbox app closed, and the game used neither. The tests stay as the
+        // record of what was checked.
+
+        // TranslationSimulator.XboxProfileID, 0009000000000001, as a decimal number.
+        private const string OutlastTrialsXboxID = "2533274790395905";
+
+        private static XboxFile OutlastTrialsContainer(string name)
+        {
+            return new XboxFile(name + "-" + OutlastTrialsXboxID, name + "-" + OutlastTrialsXboxID, "Data");
+        }
+
+        private static TranslationSimulator OutlastTrials()
+        {
+            // The tables posted in #333, with the reporter's Xbox ID in the container names replaced by the
+            // simulator's. Game Pass keeps a container <name>-<Xbox ID as a decimal number>, twice, holding one
+            // blob, Data. Steam keeps <name>-<SteamID64>.sav, beside steam_autocloud.vdf.
+            var xboxFiles = new[] { OutlastTrialsContainer("Preferences"), OutlastTrialsContainer("Profile") };
+            var nonXboxFiles = new[] { "Preferences-76561198043514738.sav", "Profile-76561198043514738.sav", "steam_autocloud.vdf" };
+
+            return new TranslationSimulator(Profile("TheOutlastTrials"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("Preferences")]
+        [InlineData("Profile")]
+        public void OutlastTrials_FileOnBothSides_MapsBothWays(string name)
+        {
+            TranslationSimulator game = OutlastTrials();
+
+            var toXbox = game.ToXbox(name + "-76561198043514738.sav");
+            var toNonXbox = game.ToNonXbox(OutlastTrialsContainer(name));
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(OutlastTrialsContainer(name).ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(name + "-76561198043514738.sav", toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void OutlastTrials_AnotherSteamAccount_GoesToTheSameContainers()
+        {
+            // The Steam ID in the file name is not carried over, so any account's files go to this Xbox profile.
+            var toXbox = OutlastTrials().ToXbox("Profile-76561198000000001.sav");
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(OutlastTrialsContainer("Profile").ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void OutlastTrials_SteamCloudFile_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, OutlastTrials().ToXbox("steam_autocloud.vdf").Outcome);
+        }
+
+        #endregion
+
+        #region Battletoads (#334)
+
+        private static readonly XboxFile BattletoadsSave = new XboxFile("SeasonOne", "SeasonOne", "GameSave");
+
+        private static TranslationSimulator Battletoads()
+        {
+            // The tables posted in #334. Game Pass keeps one container, SeasonOne, twice, holding one blob,
+            // GameSave. The Steam folder held only bkp\GameSave. A GameSave beside the bkp folder is the
+            // other candidate, named in the reply.
+            var xboxFiles = new[] { BattletoadsSave };
+            var nonXboxFiles = new[] { "bkp\\GameSave" };
+
+            return new TranslationSimulator(Profile("Battletoads"), xboxFiles, nonXboxFiles);
+        }
+
+        [Fact]
+        public void Battletoads_Save_MapsBothWays()
+        {
+            TranslationSimulator game = Battletoads();
+
+            var toNonXbox = game.ToNonXbox(BattletoadsSave);
+            var toXbox = game.ToXbox("bkp\\GameSave");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("bkp\\GameSave", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(BattletoadsSave.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Battletoads_GameSaveOutsideTheBackupFolder_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, Battletoads().ToXbox("GameSave").Outcome);
+        }
+
+        #endregion
+
+        #region State of Decay 2 (#339)
+
+        private static XboxFile StateOfDecay2Blob(string name)
+        {
+            return new XboxFile("UE4DefaultSaveGameContainer", "StateOfDecay2", "Release/v2/" + name);
+        }
+
+        private static TranslationSimulator StateOfDecay2()
+        {
+            // The tables posted in #339, with paths relative to the Steam profile's folder,
+            // %LOCALAPPDATA%\StateOfDecay2\Saved\Steam\<SteamID64>\. Game Pass keeps one container,
+            // UE4DefaultSaveGameContainer and StateOfDecay2, holding Release/v2/SaveGame_Vanilla_0 and
+            // Release/v2/SaveUser. Steam keeps the same names with .sav, one folder further down, in a folder
+            // named with a number, 2535452887542598 in the paste.
+            var xboxFiles = new[] { StateOfDecay2Blob("SaveGame_Vanilla_0"), StateOfDecay2Blob("SaveUser") };
+            var nonXboxFiles = new[]
+            {
+                "steam_autocloud.vdf",
+                "2535452887542598\\Release\\v2\\SaveGame_Vanilla_0.sav",
+                "2535452887542598\\Release\\v2\\SaveUser.sav"
+            };
+
+            return new TranslationSimulator(Profile("StateOfDecay2"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("SaveGame_Vanilla_0")]
+        [InlineData("SaveUser")]
+        public void StateOfDecay2_FileOnBothSides_MapsBothWays(string name)
+        {
+            TranslationSimulator game = StateOfDecay2();
+
+            var toXbox = game.ToXbox("2535452887542598\\Release\\v2\\" + name + ".sav");
+            var toNonXbox = game.ToNonXbox(StateOfDecay2Blob(name));
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(StateOfDecay2Blob(name).ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("2535452887542598\\Release\\v2\\" + name + ".sav", toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void StateOfDecay2_AnotherSlot_GoesIntoTheSameContainer()
+        {
+            var toXbox = StateOfDecay2().ToXbox("2535452887542598\\Release\\v2\\SaveGame_Vanilla_1.sav");
+
+            Assert.Equal(Outcome.NewFile, toXbox.Outcome);
+            Assert.Equal("Release/v2/SaveGame_Vanilla_1", toXbox.NewFileID);
+        }
+
+        [Fact]
+        public void StateOfDecay2_SteamCloudFile_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, StateOfDecay2().ToXbox("steam_autocloud.vdf").Outcome);
+        }
+
+        #endregion
+
+        #region PowerWash Simulator 2 (#341)
+
+        private static readonly XboxFile PowerWashSimulator2Player = new XboxFile("0", "0", "Player.sav.0");
+
+        private static TranslationSimulator PowerWashSimulator2()
+        {
+            // The tables posted in #341. Game Pass keeps a container 0, twice, holding Player.sav.0, a container
+            // per job such as 0T1removalvan holding Timelapse.sav.0, and Preferences holding FuturPlayerPrefs.0.
+            // Steam keeps 0\player.sav, 0j1removalvan\timelapse.sav and washmaps.sav, and
+            // preferences\futurplayerprefs. Only the player file is covered: the job folders are named
+            // differently on the two sides (0T1 and 0j1), and the preferences are settings.
+            var xboxFiles = new[]
+            {
+                PowerWashSimulator2Player,
+                new XboxFile("0T1removalvan", "0T1removalvan", "Timelapse.sav.0"),
+                new XboxFile("Preferences", "Preferences", "FuturPlayerPrefs.0")
+            };
+            var nonXboxFiles = new[] { "0\\player.sav", "0j1removalvan\\timelapse.sav", "0j1removalvan\\washmaps.sav", "preferences\\futurplayerprefs" };
+
+            return new TranslationSimulator(Profile("PowerWashSimulator2"), xboxFiles, nonXboxFiles);
+        }
+
+        [Fact]
+        public void PowerWashSimulator2_Player_MapsBothWays()
+        {
+            TranslationSimulator game = PowerWashSimulator2();
+
+            var toNonXbox = game.ToNonXbox(PowerWashSimulator2Player);
+            var toXbox = game.ToXbox("0\\player.sav");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("0\\player.sav", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(PowerWashSimulator2Player.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void PowerWashSimulator2_TimelapseAndPreferences_AreNotCovered()
+        {
+            TranslationSimulator game = PowerWashSimulator2();
+
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("0T1removalvan", "0T1removalvan", "Timelapse.sav.0")).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("Preferences", "Preferences", "FuturPlayerPrefs.0")).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToXbox("0j1removalvan\\washmaps.sav").Outcome);
+        }
+
+        #endregion
+
+        #region Star Wars Battlefront (#344)
+
+        private static readonly XboxFile[] StarWarsBattlefrontXboxFiles =
+        {
+            new XboxFile("U4c410011", "Title Metadata", "SaveImage.xbx00"),
+            new XboxFile("U4c410011", "Title Metadata", "TitleImage.xbx00"),
+            new XboxFile("U4c410011", "Title Metadata", "TitleMeta.xbx00"),
+            new XboxFile("U4c410011/1EB0B3B35174", "Profile: TTMSSS", "SaveMeta.xbx00"),
+            new XboxFile("U4c410011/1EB0B3B35174", "Profile: TTMSSS", "profiles.dat00")
+        };
+
+        private static TranslationSimulator StarWarsBattlefront()
+        {
+            // The tables posted in #344. The Xbox 360 backward compatibility package keeps a container
+            // U4c410011, Title Metadata, and one per saved game, U4c410011/1EB0B3B35174 with the save's
+            // name as its second name. The reporter's folder holds the same files under the same names,
+            // with each container a folder and its "/" written as "_".
+            var nonXboxFiles = new[]
+            {
+                "U4c410011\\SaveImage.xbx00",
+                "U4c410011\\TitleImage.xbx00",
+                "U4c410011\\TitleMeta.xbx00",
+                "U4c410011_1EB0B3B35174\\profiles.dat00",
+                "U4c410011_1EB0B3B35174\\SaveMeta.xbx00"
+            };
+
+            return new TranslationSimulator(Profile("StarWarsBattlefront"), StarWarsBattlefrontXboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData(0, "U4c410011\\SaveImage.xbx00")]
+        [InlineData(1, "U4c410011\\TitleImage.xbx00")]
+        [InlineData(2, "U4c410011\\TitleMeta.xbx00")]
+        [InlineData(3, "U4c410011_1EB0B3B35174\\SaveMeta.xbx00")]
+        [InlineData(4, "U4c410011_1EB0B3B35174\\profiles.dat00")]
+        public void StarWarsBattlefront_EveryFile_MapsBothWays(int xboxFile, string relativePath)
+        {
+            TranslationSimulator game = StarWarsBattlefront();
+            XboxFile blob = StarWarsBattlefrontXboxFiles[xboxFile];
+
+            var toNonXbox = game.ToNonXbox(blob);
+            var toXbox = game.ToXbox(relativePath);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(relativePath, toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(blob.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void StarWarsBattlefront_SavedGameTheXboxSaveLacks_HasNoContainer()
+        {
+            // The second name of a saved game's container is the save's own name, which the folder does not
+            // give, so the translation finds that container but cannot make one.
+            Assert.Equal(Outcome.NoContainer, StarWarsBattlefront().ToXbox("U4c410011_2AB0B3B35175\\SaveMeta.xbx00").Outcome);
+        }
+
+        #endregion
+
+        #region Ball X Pit (#347, #352)
+
+        private static readonly XboxFile BallXPitSave = new XboxFile("Balls_Saves", "Balls_Saves", "Save_Data");
+
+        private static TranslationSimulator BallXPit()
+        {
+            // The tables posted in #347, from v.0.4.17, so with no sizes. Game Pass keeps one container,
+            // Balls_Saves, twice, holding one blob, Save_Data. The Steam folder holds meta1.yankai and its
+            // backup, saveslotinfo.balls, two logs and Steam's own file. #352 posted the same tables.
+            // meta1.yankai was staged first. Copied into Save_Data on #352, the Game Pass version offered
+            // only a new game, so the translation moved to saveslotinfo.balls, the other candidate named
+            // in both replies.
+            var xboxFiles = new[] { BallXPitSave };
+            var nonXboxFiles = new[] { "meta1.yankai", "meta1_backup.yankai", "Player-prev.log", "Player.log", "saveslotinfo.balls", "steam_autocloud.vdf" };
+
+            return new TranslationSimulator(Profile("BallXPit"), xboxFiles, nonXboxFiles);
+        }
+
+        [Fact]
+        public void BallXPit_Save_MapsBothWays()
+        {
+            TranslationSimulator game = BallXPit();
+
+            var toNonXbox = game.ToNonXbox(BallXPitSave);
+            var toXbox = game.ToXbox("saveslotinfo.balls");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("saveslotinfo.balls", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(BallXPitSave.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("meta1.yankai")]
+        [InlineData("meta1_backup.yankai")]
+        [InlineData("Player-prev.log")]
+        [InlineData("Player.log")]
+        [InlineData("steam_autocloud.vdf")]
+        public void BallXPit_OtherSteamFiles_AreNotCovered(string relativePath)
+        {
+            Assert.Equal(Outcome.NoTranslation, BallXPit().ToXbox(relativePath).Outcome);
+        }
+
+        [Fact]
+        public void BallXPit_DotInTheName_IsNotAnyCharacter()
+        {
+            Assert.Equal(Outcome.NoTranslation, BallXPit().ToXbox("saveslotinfoxballs").Outcome);
+        }
+
+        #endregion
+        #region Banishers: Ghosts of New Eden (#359)
+
+        private static TranslationSimulator Banishers()
+        {
+            // The tables posted in #359, from v.0.4.17, so with no sizes. Game Pass keeps a container per
+            // save, named BNS and a number, twice, holding one blob, Data, and two settings containers.
+            // The Steam folder holds two saves named the same way with .sav after the number. The numbers
+            // differ between the two sides: each save is named after when it was made.
+            var xboxFiles = new[]
+            {
+                "BNS1794964737202618011857", "BNS1794964905202618012145", "BNS1794965039202618012359", "BNS1794966410202618014650",
+                "BNS1794967180202618015940", "BNS1794967184202618015944", "BNS1794967185202618015945", "BNS1794967799202618020959",
+                "MachineSettingsDesktop", "UserSettingsDesktop"
+            }.Select(container => new XboxFile(container, container, "Data")).ToArray();
+            var nonXboxFiles = new[] { "BNS1761508231202526195031.sav", "BNS1761508241202526195041.sav" };
+
+            return new TranslationSimulator(Profile("Banishers"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("BNS1761508231202526195031")]
+        [InlineData("BNS1761508241202526195041")]
+        public void Banishers_SteamSave_GetsANewContainerOfItsName(string save)
+        {
+            Assert.Equal(Outcome.NoContainer, Banishers().ToXbox(save + ".sav").Outcome);
+
+            string problem;
+            string[] names = Profile("Banishers").Single().NewContainerNames(save + ".sav", TranslationSimulator.XboxProfileID, out problem);
+            Assert.True(names != null, problem);
+            Assert.Equal(new[] { save, save }, names);
+        }
+
+        [Theory]
+        [InlineData("BNS1794964737202618011857")]
+        [InlineData("BNS1794967799202618020959")]
+        public void Banishers_XboxSave_BecomesASteamFileOfItsName(string save)
+        {
+            var toNonXbox = Banishers().ToNonXbox(new XboxFile(save, save, "Data"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(save + ".sav", toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("MachineSettingsDesktop")]
+        [InlineData("UserSettingsDesktop")]
+        public void Banishers_Settings_AreNotCovered(string container)
+        {
+            Assert.Equal(Outcome.NoTranslation, Banishers().ToNonXbox(new XboxFile(container, container, "Data")).Outcome);
+        }
+
+        [Fact]
+        public void Banishers_DotInTheName_IsNotAnyCharacter()
+        {
+            Assert.Equal(Outcome.NoTranslation, Banishers().ToXbox("BNS1761508231202526195031xsav").Outcome);
+        }
+
+        #endregion
+
+        #region STAR WARS - Knights of the Old Republic (#363)
+
+        // Taken out of testing after #363. The reporter copied a GOG save into an Xbox slot, the files
+        // highlighted and copied as the tests below expect, and the game called the slot damaged. Each Xbox
+        // slot also holds .sig files that the GOG save has no counterpart for. The tests stay as the record
+        // of what was checked.
+
+        private static readonly string[] KnightsOfTheOldRepublicSlots =
+        {
+            "2A3645F3D757|Game 13 - 0h 1m|13", "2BC6F6C88D20|Game 4 - 10h 8m|4", "2D7903A23802|Game 2 - 8h 50m|2",
+            "2DB003AB5A45|Game 3 - 9h 16m|3", "CA74A90E36B5|Game 12 - 21h 17m|12", "CBD46484291C|Game 10 - 17h 53m|10",
+            "CC4986C4291C|Game 11 - 19h 10m|11", "F701AF31170F|Game 5 - 11h 31m|5", "F73FD17A170F|Game 6 - 12h 37m|6",
+            "F76D262A24A8|Game 1 - 23h 56m|1", "F77BF3BB170F|Game 7 - 13h 15m|7", "F7BD15F9170F|Game 8 - 14h 40m|8",
+            "F834383C170F|Game 9 - 16h 20m|9"
+        };
+
+        private static readonly string[] KnightsOfTheOldRepublicSlotFiles =
+        {
+            "GLOBALVARS.res", "PARTYTABLE.res", "SAVEGAME.sav", "SAVE_DATA.sig", "SAVE_HEADER.sig", "SAVE_HEADERVAR.sig",
+            "SAVE_INFO.sig", "SAVE_PARTY.sig", "SAVE_VARS.sig", "Screen.sig", "Screen.tga", "savenfo.res"
+        };
+
+        private static XboxFile KnightsOfTheOldRepublicBlob(int slot, string file)
+        {
+            string[] container = KnightsOfTheOldRepublicSlots.Select(s => s.Split('|')).Single(s => s[2] == slot.ToString());
+            return new XboxFile("U4c410003/" + container[0], container[1], slot.ToString("000000") + " - Slot" + slot + "/" + file + "00");
+        }
+
+        private static TranslationSimulator KnightsOfTheOldRepublic()
+        {
+            // The tables posted in #363, from v.0.4.17, so with no sizes. The Game Pass version is the console
+            // game under backward compatibility. Each save is a container named U4c410003/ and an ID, with a
+            // second name such as "Game 1 - 23h 56m", holding the save's files in a folder such as
+            // "000001 - Slot1/" with 00 after each name, .sig files beside them, and SaveImage.XBX00 and
+            // SaveMeta.xbx00. GOG keeps a folder per save, "000001 - AUTOSAVE" and "000002 - Game1": the number
+            // in front is one more than on Xbox, so the saves pair by the number after Game and Slot.
+            var xboxFiles = new List<XboxFile>
+            {
+                new XboxFile("T4c410003/opt.res", "Title Metadata", "data00"),
+                new XboxFile("T4c410003/opt.sig", "Title Metadata", "data00"),
+                new XboxFile("U4c410003", "Title Metadata", "SaveImage.xbx00"),
+                new XboxFile("U4c410003", "Title Metadata", "TitleImage.xbx00"),
+                new XboxFile("U4c410003", "Title Metadata", "TitleMeta.xbx00")
+            };
+            foreach (string autosaveFile in new[] { "PLAYER_INFO.sig", "REBOOT.sav", "REBOOT_DATA.sig", "REBOOT_HEADER.sig", "REBOOT_HEADERVAR.sig", "SAVEGAME.sav", "SAVE_DATA.sig", "SAVE_HEADER.sig", "SAVE_HEADERVAR.sig", "SAVE_INFO.sig", "pifo.ifo", "savenfo.res" })
+            {
+                xboxFiles.Add(new XboxFile("U4c410003/8DD53EC93D8B", "Auto Save", "000000 - AUTOSAVE/" + autosaveFile + "00"));
+            }
+            foreach (string[] slot in KnightsOfTheOldRepublicSlots.Select(s => s.Split('|')))
+            {
+                int number = int.Parse(slot[2]);
+                xboxFiles.AddRange(KnightsOfTheOldRepublicSlotFiles.Select(f => KnightsOfTheOldRepublicBlob(number, f)));
+                xboxFiles.Add(new XboxFile("U4c410003/" + slot[0], slot[1], "SaveImage.XBX00"));
+                xboxFiles.Add(new XboxFile("U4c410003/" + slot[0], slot[1], "SaveMeta.xbx00"));
+            }
+            var nonXboxFiles = new[]
+            {
+                "000001 - AUTOSAVE\\GLOBALVARS.res", "000001 - AUTOSAVE\\PARTYTABLE.res", "000001 - AUTOSAVE\\pifo.ifo",
+                "000001 - AUTOSAVE\\SAVEGAME.sav", "000001 - AUTOSAVE\\savenfo.res",
+                "000002 - Game1\\GLOBALVARS.res", "000002 - Game1\\PARTYTABLE.res", "000002 - Game1\\SAVEGAME.sav",
+                "000002 - Game1\\savenfo.res", "000002 - Game1\\Screen.tga"
+            };
+
+            return new TranslationSimulator(Profile("KnightsOfTheOldRepublic"), xboxFiles.ToArray(), nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("GLOBALVARS.res")]
+        [InlineData("PARTYTABLE.res")]
+        [InlineData("SAVEGAME.sav")]
+        [InlineData("savenfo.res")]
+        [InlineData("Screen.tga")]
+        public void KnightsOfTheOldRepublic_GogGame1_ReplacesXboxGame1(string file)
+        {
+            var toXbox = KnightsOfTheOldRepublic().ToXbox("000002 - Game1\\" + file);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(KnightsOfTheOldRepublicBlob(1, file).ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("GLOBALVARS.res")]
+        [InlineData("SAVEGAME.sav")]
+        [InlineData("Screen.tga")]
+        public void KnightsOfTheOldRepublic_XboxGame1_ReplacesGogGame1(string file)
+        {
+            var toNonXbox = KnightsOfTheOldRepublic().ToNonXbox(KnightsOfTheOldRepublicBlob(1, file));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("000002 - Game1\\" + file, toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData(9)]
+        [InlineData(10)]
+        [InlineData(13)]
+        public void KnightsOfTheOldRepublic_GogFolderRenamed_ReplacesThatXboxSlot(int slot)
+        {
+            // A GOG save copied to a folder named for another slot, such as "000014 - Game13", goes to that slot.
+            var toXbox = KnightsOfTheOldRepublic().ToXbox((slot + 1).ToString("000000") + " - Game" + slot + "\\SAVEGAME.sav");
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(KnightsOfTheOldRepublicBlob(slot, "SAVEGAME.sav").ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void KnightsOfTheOldRepublic_Game1_DoesNotMatchGame10To13()
+        {
+            var toXbox = KnightsOfTheOldRepublic().ToXbox("000002 - Game1\\SAVEGAME.sav");
+
+            Assert.Equal(KnightsOfTheOldRepublicBlob(1, "SAVEGAME.sav").ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.ExistingFile, KnightsOfTheOldRepublic().ToXbox("000011 - Game10\\SAVEGAME.sav").Outcome);
+        }
+
+        [Theory]
+        [InlineData("SAVE_DATA.sig")]
+        [InlineData("Screen.sig")]
+        public void KnightsOfTheOldRepublic_XboxSignatures_AreNotCovered(string file)
+        {
+            Assert.Equal(Outcome.NoTranslation, KnightsOfTheOldRepublic().ToNonXbox(KnightsOfTheOldRepublicBlob(1, file)).Outcome);
+        }
+
+        [Fact]
+        public void KnightsOfTheOldRepublic_SaveImageAndMeta_AreNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, KnightsOfTheOldRepublic().ToNonXbox(new XboxFile("U4c410003/F76D262A24A8", "Game 1 - 23h 56m", "SaveMeta.xbx00")).Outcome);
+        }
+
+        [Theory]
+        [InlineData("000001 - AUTOSAVE\\SAVEGAME.sav")]
+        [InlineData("000001 - AUTOSAVE\\pifo.ifo")]
+        public void KnightsOfTheOldRepublic_Autosave_IsNotCovered(string path)
+        {
+            // The two autosaves hold different files (Xbox has REBOOT.sav and no GLOBALVARS.res), so it is left out.
+            Assert.Equal(Outcome.NoTranslation, KnightsOfTheOldRepublic().ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region Kingdom Come: Deliverance II (#280, #366)
+
+        private static XboxFile KingdomComeBlob(string file)
+        {
+            return new XboxFile("saves/playline0", "", file);
+        }
+
+        private static TranslationSimulator KingdomComeDeliveranceII()
+        {
+            var xboxFiles = new[] { "autosave385.whs", "autosave386.whs", "autosave388.whs", "exit.whs", "permanent338.whs", "permanent346.whs", "permanent371.whs", "save378.whs", "save379.whs", "save387.whs" }
+                .Select(KingdomComeBlob)
+                .Concat(new[]
+                {
+                    new XboxFile("Profiles", "", "settings.xml"),
+                    new XboxFile("Profiles/DestinedLemur0", "", "profile.xml")
+                })
+                .ToArray();
+            var nonXboxFiles = new[] { "steam_autocloud.vdf", "playline0\\autosave003.whs", "playline0\\exit.whs", "playline0\\permanent001.whs", "playline0\\permanent002.whs" };
+            return new TranslationSimulator(Profile("KingdomComeDeliveranceII"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("autosave385.whs")]
+        [InlineData("permanent371.whs")]
+        [InlineData("save387.whs")]
+        public void KingdomCome_XboxSave_GoesToSteamPlayline(string file)
+        {
+            var toNonXbox = KingdomComeDeliveranceII().ToNonXbox(KingdomComeBlob(file));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("playline0\\" + file, toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void KingdomCome_XboxExit_ReplacesSteamExit()
+        {
+            var toNonXbox = KingdomComeDeliveranceII().ToNonXbox(KingdomComeBlob("exit.whs"));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("playline0\\exit.whs", toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("autosave003.whs")]
+        [InlineData("permanent001.whs")]
+        public void KingdomCome_SteamSave_GoesToXboxPlayline(string file)
+        {
+            var toXbox = KingdomComeDeliveranceII().ToXbox("playline0\\" + file);
+
+            Assert.Equal(Outcome.NewFile, toXbox.Outcome);
+            Assert.Equal("saves/playline0", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("", toXbox.XboxFile.ContainerName2);
+            Assert.Equal(file, toXbox.NewFileID);
+        }
+
+        [Fact]
+        public void KingdomCome_SteamExit_ReplacesXboxExit()
+        {
+            var toXbox = KingdomComeDeliveranceII().ToXbox("playline0\\exit.whs");
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(KingdomComeBlob("exit.whs").ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void KingdomCome_ProfilesAndSteamCloud_AreNotCovered()
+        {
+            TranslationSimulator game = KingdomComeDeliveranceII();
+
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("Profiles", "", "settings.xml")).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("Profiles/DestinedLemur0", "", "profile.xml")).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToXbox("steam_autocloud.vdf").Outcome);
+        }
+
+        #endregion
+
+        #region Totally Reliable Delivery Service (#370)
+
+        // Taken out of testing after #370. The reporter copied progress.dad from Steam to the Xbox blob these
+        // tests expect, and the Game Pass version reset their progress in place of loading it. The tests stay
+        // as the record of what was checked.
+
+        // The profile folder whose decimal form, 2533274922204428, starts the posted Xbox blob names.
+        private const string DeliveryServiceProfile = "0009000007DB3D0C";
+
+        private static TranslationSimulator TotallyReliableDeliveryService()
+        {
+            var xboxFiles = new[]
+            {
+                new XboxFile("Saves", "Saves", "2533274922204428prefs.trd"),
+                new XboxFile("Saves", "Saves", "2533274922204428progress.trd"),
+                new XboxFile("TotallyReliableDeliveryService", "TotallyReliableDeliveryService", "saveGame")
+            };
+            // Posted from the folder above the save folder, so every path started with
+            // "Totally Reliable Delivery Service\". Here they are relative to that inner folder,
+            // the one the reporter is told to pick, which also holds Unity's folder as a Unity
+            // game's save folder does.
+            var nonXboxFiles = new[]
+            {
+                "150902304432410300.png", "bpl.ist", "outfits0.dad", "progress.dad",
+                "Unity\\9cd2f0b6-3d2a-4aac-8ee5-74a47e39e254\\Analytics\\config",
+                "Unity\\9cd2f0b6-3d2a-4aac-8ee5-74a47e39e254\\Analytics\\values",
+                "Unity\\local.2524f3b5886a93b45a1829e290f066d6\\Analytics\\config"
+            };
+            return new TranslationSimulator(Profile("TotallyReliableDeliveryService"), xboxFiles, nonXboxFiles, DeliveryServiceProfile);
+        }
+
+        [Fact]
+        public void TotallyReliableDeliveryService_Progress_MapsBothWays()
+        {
+            TranslationSimulator game = TotallyReliableDeliveryService();
+
+            var toXbox = game.ToXbox("progress.dad");
+            var toNonXbox = game.ToNonXbox(new XboxFile("Saves", "Saves", "2533274922204428progress.trd"));
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("2533274922204428progress.trd", toXbox.XboxFile.FileID);
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("progress.dad", toNonXbox.RelativePath);
+        }
+
+        [Fact]
+        public void TotallyReliableDeliveryService_AnotherProfilesProgress_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, TotallyReliableDeliveryService().ToNonXbox(new XboxFile("Saves", "Saves", "2533274922204429progress.trd")).Outcome);
+        }
+
+        [Theory]
+        [InlineData("outfits0.dad")]
+        [InlineData("bpl.ist")]
+        [InlineData("150902304432410300.png")]
+        [InlineData("Unity\\local.2524f3b5886a93b45a1829e290f066d6\\Analytics\\config")]
+        public void TotallyReliableDeliveryService_OtherSteamFiles_AreNotSentToXbox(string file)
+        {
+            Assert.Equal(Outcome.NoTranslation, TotallyReliableDeliveryService().ToXbox(file).Outcome);
+        }
+
+        [Theory]
+        [InlineData("Saves", "2533274922204428prefs.trd")]
+        [InlineData("TotallyReliableDeliveryService", "saveGame")]
+        public void TotallyReliableDeliveryService_OtherXboxFiles_AreNotCovered(string container, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, TotallyReliableDeliveryService().ToNonXbox(new XboxFile(container, container, blob)).Outcome);
+        }
+
+        #endregion
+
+        #region The Outer Worlds 2 (#377)
+
+        // Each Game Pass save is a container named by the save's ID, with "TOW Save Game" as its second
+        // name, holding Metadata.dat, SaveGameScreenshot.png and SavedState.dat. Steam keeps a folder of
+        // the same name holding Metadata.dat, SaveGameScreenshot.png and SaveGame.dat. Every container
+        // posted has a folder of its name on Steam, though most of those folders hold only the picture.
+        private static readonly string[] OuterWorlds2Containers =
+        {
+            "035FEE2D4670F883BFA9AC8B02C0336C", "0414D05C499686BBEC2A1A90D82019E6", "0CA536C94CE9A283F53439A8FA03C451",
+            "0E4107814561334592832EB8B5D462C4", "1265B1A64ADCAF6D65F40B98FF845617", "132EEA384EAF01C6DE4FF39E34B0ADA4",
+            "1424E2CC49249F106F06DF81D3CF4D59", "16A5DF4C4F5AFA58AF64DFBCCEC921EC", "1FDB7A2941B58C3493CD1D9D0EDACA4D",
+            "2919C186450CDD1DD6912C9327BD6DD2", "2BE3702F47D44B9216AA33ADCF908761", "37A80510436D9854157C62A8AC437997",
+            "38A5321B442619EFE8B8CFAAEA633DDF", "3EE1A9594800BFE7D8C9758767A88433", "40231FB64BBC5E7887F81E94A550C071",
+            "416FDDC54FF86DF96D8D97AD50BB2167", "424255DD403E4D83196B079561A69204", "48FB9C644667D9AB8BC1C7B75A0B882E",
+            "4EF7BC6F478869FCF497F99C89D5140F", "537A7B4143D74E595BFE6E94A18C5FAA", "54C886F94A4131E69FB3639B0566633C",
+            "581258B54C68D3A205F51CBC34DCD09F", "5CBC91C54847F2742D57CDAC5EDB762B", "66EF0F4C4E1C0748CB6101B49011194C",
+            "6B414DDB48C33214E2066795983D1A2E", "6BCA25874C9335B6CF4B8EA0E0249FEA", "746D374C475D1E156E4B8FA1CBB11874",
+            "77A77C67438D1FA8D7475FB2167A4183", "7A6B0C6C491137E238B929AC74964894", "810E1B834082B1179DF885800027C001",
+            "83A850694C0309E05AE8879248A3E2F8", "86A1F5B64BD69C8593B0A5B6798F2B74", "86AD184E4B0EE2763997C59A18935447",
+            "8B06B2D14701BCE5AF69B69CD1F85849", "930320484DE31853A653A9BC965B188E", "973843ED4A0AE947FAC18B83302B0721",
+            "9F8AC795499BB3E65A3E6EA06F403EAE", "A7576F9C436E47528BF955B954C1EC70", "Autosave00",
+            "Autosave01", "Autosave02", "B3825E374FD4A626B02F23A6046D8903",
+            "B6B94899427E1A8A60C673A553ACD471", "C119A863456E9F29BAA769A0ED2B698F", "C1F69A534974E3979324D1B745252646",
+            "C300C08244FF9B1DDBA93E9B4D0DA2A5", "C398C64B4CD9A2E4B09DB682E7C44F09", "C7165789498FDFB06EAD62BDBA356A3B",
+            "CC32E9F84009917AD03B6FB5884C7F49", "D54792EC4F7608D6DC45FF9C0E5DF371", "D77EC53A4682BEBDC0D20093DAEDD2B1",
+            "D8272F204DB639585172B98114CCF7BA", "F07B843840ED4C6FFB2D14A627A57204", "F69A3BB746ECF12497985A91F99F4155",
+            "F996EFB045F5A87AD895F68B7205E453", "FA3B25664FD6BD11A8D3549C43745DE7"
+        };
+
+        private static TranslationSimulator OuterWorlds2()
+        {
+            var xboxFiles = OuterWorlds2Containers
+                .SelectMany(save => new[] { "Metadata.dat", "SaveGameScreenshot.png", "SavedState.dat" }.Select(blob => new XboxFile(save, "TOW Save Game", blob)))
+                .Concat(new[] { new XboxFile("UserContainer", "User Settings Data", "UserSettings_WinGDK.dat") })
+                .ToArray();
+            var nonXboxFiles = new[]
+            {
+                "steam_autocloud.vdf", "035FEE2D4670F883BFA9AC8B02C0336C\\SaveGameScreenshot.png",
+                "0414D05C499686BBEC2A1A90D82019E6\\SaveGameScreenshot.png", "0CA536C94CE9A283F53439A8FA03C451\\SaveGameScreenshot.png",
+                "0E4107814561334592832EB8B5D462C4\\SaveGameScreenshot.png", "1265B1A64ADCAF6D65F40B98FF845617\\SaveGameScreenshot.png",
+                "132EEA384EAF01C6DE4FF39E34B0ADA4\\SaveGameScreenshot.png", "1424E2CC49249F106F06DF81D3CF4D59\\SaveGameScreenshot.png",
+                "16A5DF4C4F5AFA58AF64DFBCCEC921EC\\SaveGameScreenshot.png", "1FDB7A2941B58C3493CD1D9D0EDACA4D\\SaveGameScreenshot.png",
+                "2919C186450CDD1DD6912C9327BD6DD2\\SaveGameScreenshot.png", "2BE3702F47D44B9216AA33ADCF908761\\SaveGameScreenshot.png",
+                "37A80510436D9854157C62A8AC437997\\SaveGameScreenshot.png", "38A5321B442619EFE8B8CFAAEA633DDF\\SaveGameScreenshot.png",
+                "3EE1A9594800BFE7D8C9758767A88433\\SaveGameScreenshot.png", "40231FB64BBC5E7887F81E94A550C071\\SaveGameScreenshot.png",
+                "416FDDC54FF86DF96D8D97AD50BB2167\\SaveGameScreenshot.png", "424255DD403E4D83196B079561A69204\\SaveGameScreenshot.png",
+                "48FB9C644667D9AB8BC1C7B75A0B882E\\SaveGameScreenshot.png", "4EF7BC6F478869FCF497F99C89D5140F\\SaveGameScreenshot.png",
+                "537A7B4143D74E595BFE6E94A18C5FAA\\SaveGameScreenshot.png", "54C886F94A4131E69FB3639B0566633C\\SaveGameScreenshot.png",
+                "581258B54C68D3A205F51CBC34DCD09F\\SaveGameScreenshot.png", "5CBC91C54847F2742D57CDAC5EDB762B\\SaveGameScreenshot.png",
+                "66EF0F4C4E1C0748CB6101B49011194C\\SaveGameScreenshot.png", "6B414DDB48C33214E2066795983D1A2E\\SaveGameScreenshot.png",
+                "6BCA25874C9335B6CF4B8EA0E0249FEA\\SaveGameScreenshot.png", "746D374C475D1E156E4B8FA1CBB11874\\SaveGameScreenshot.png",
+                "77A77C67438D1FA8D7475FB2167A4183\\SaveGameScreenshot.png", "7A6B0C6C491137E238B929AC74964894\\SaveGameScreenshot.png",
+                "810E1B834082B1179DF885800027C001\\SaveGameScreenshot.png", "83A850694C0309E05AE8879248A3E2F8\\SaveGameScreenshot.png",
+                "86A1F5B64BD69C8593B0A5B6798F2B74\\SaveGameScreenshot.png", "86AD184E4B0EE2763997C59A18935447\\SaveGameScreenshot.png",
+                "8B06B2D14701BCE5AF69B69CD1F85849\\SaveGameScreenshot.png", "930320484DE31853A653A9BC965B188E\\SaveGameScreenshot.png",
+                "973843ED4A0AE947FAC18B83302B0721\\SaveGameScreenshot.png", "9F8AC795499BB3E65A3E6EA06F403EAE\\SaveGameScreenshot.png",
+                "A7576F9C436E47528BF955B954C1EC70\\SaveGameScreenshot.png", "Autosave00\\Metadata.dat",
+                "Autosave00\\SaveGame.dat", "Autosave00\\SaveGameScreenshot.png",
+                "Autosave01\\SaveGameScreenshot.png", "Autosave02\\SaveGameScreenshot.png",
+                "B3825E374FD4A626B02F23A6046D8903\\SaveGameScreenshot.png", "B6B94899427E1A8A60C673A553ACD471\\SaveGameScreenshot.png",
+                "C119A863456E9F29BAA769A0ED2B698F\\SaveGameScreenshot.png", "C1F69A534974E3979324D1B745252646\\SaveGameScreenshot.png",
+                "C300C08244FF9B1DDBA93E9B4D0DA2A5\\SaveGameScreenshot.png", "C398C64B4CD9A2E4B09DB682E7C44F09\\SaveGameScreenshot.png",
+                "C62E9ED848880DF9F740AF8B962AE428\\Metadata.dat", "C62E9ED848880DF9F740AF8B962AE428\\SaveGame.dat",
+                "C62E9ED848880DF9F740AF8B962AE428\\SaveGameScreenshot.png", "C7165789498FDFB06EAD62BDBA356A3B\\SaveGameScreenshot.png",
+                "CC32E9F84009917AD03B6FB5884C7F49\\SaveGameScreenshot.png", "D54792EC4F7608D6DC45FF9C0E5DF371\\SaveGameScreenshot.png",
+                "D77EC53A4682BEBDC0D20093DAEDD2B1\\SaveGameScreenshot.png", "D8272F204DB639585172B98114CCF7BA\\SaveGameScreenshot.png",
+                "F07B843840ED4C6FFB2D14A627A57204\\SaveGameScreenshot.png", "F69A3BB746ECF12497985A91F99F4155\\SaveGameScreenshot.png",
+                "F996EFB045F5A87AD895F68B7205E453\\SaveGameScreenshot.png", "FA3B25664FD6BD11A8D3549C43745DE7\\SaveGameScreenshot.png"
+            };
+            return new TranslationSimulator(Profile("TheOuterWorlds2"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("Autosave00", "SavedState.dat", "Autosave00\\SaveGame.dat")]
+        [InlineData("Autosave00", "Metadata.dat", "Autosave00\\Metadata.dat")]
+        [InlineData("Autosave00", "SaveGameScreenshot.png", "Autosave00\\SaveGameScreenshot.png")]
+        [InlineData("035FEE2D4670F883BFA9AC8B02C0336C", "SaveGameScreenshot.png", "035FEE2D4670F883BFA9AC8B02C0336C\\SaveGameScreenshot.png")]
+        public void OuterWorlds2_XboxSave_ReplacesSteamFileOfItsName(string container, string blob, string path)
+        {
+            var toNonXbox = OuterWorlds2().ToNonXbox(new XboxFile(container, "TOW Save Game", blob));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("Autosave01", "SavedState.dat", "Autosave01\\SaveGame.dat")]
+        [InlineData("035FEE2D4670F883BFA9AC8B02C0336C", "SavedState.dat", "035FEE2D4670F883BFA9AC8B02C0336C\\SaveGame.dat")]
+        [InlineData("035FEE2D4670F883BFA9AC8B02C0336C", "Metadata.dat", "035FEE2D4670F883BFA9AC8B02C0336C\\Metadata.dat")]
+        public void OuterWorlds2_XboxSave_GoesToSteamFolderOfItsName(string container, string blob, string path)
+        {
+            var toNonXbox = OuterWorlds2().ToNonXbox(new XboxFile(container, "TOW Save Game", blob));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("Autosave00\\SaveGame.dat", "SavedState.dat")]
+        [InlineData("Autosave00\\Metadata.dat", "Metadata.dat")]
+        [InlineData("Autosave00\\SaveGameScreenshot.png", "SaveGameScreenshot.png")]
+        [InlineData("FA3B25664FD6BD11A8D3549C43745DE7\\SaveGameScreenshot.png", "SaveGameScreenshot.png")]
+        public void OuterWorlds2_SteamSave_ReplacesXboxBlob(string path, string blob)
+        {
+            var toXbox = OuterWorlds2().ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(path.Substring(0, path.IndexOf('\\')), toXbox.XboxFile.ContainerName1);
+            Assert.Equal("TOW Save Game", toXbox.XboxFile.ContainerName2);
+            Assert.Equal(blob, toXbox.XboxFile.FileID);
+        }
+
+        [Fact]
+        public void OuterWorlds2_SteamOnlySave_HasNoXboxContainerYet()
+        {
+            Assert.Equal(Outcome.NoContainer, OuterWorlds2().ToXbox("C62E9ED848880DF9F740AF8B962AE428\\SaveGame.dat").Outcome);
+        }
+
+        [Fact]
+        public void OuterWorlds2_SettingsAndSteamCloud_AreNotCovered()
+        {
+            TranslationSimulator game = OuterWorlds2();
+
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("UserContainer", "User Settings Data", "UserSettings_WinGDK.dat")).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToXbox("steam_autocloud.vdf").Outcome);
+        }
+
+        #endregion
+
+        #region DOOM: The Dark Ages (#379)
+
+        // Each Game Pass save is a container whose two names are the name of a folder in the Steam save
+        // folder, holding a blob for each file in that folder. The Game Pass version also keeps a
+        // .checksum blob beside game_duration.dat and its backup, which the Steam folder has no file for,
+        // so those are left out.
+        private static TranslationSimulator DoomTheDarkAges()
+        {
+            // The tables as posted in #379, from v.0.4.17.
+            var xboxFiles = new[]
+            {
+                new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", "game.details"),
+                new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", "game.details-BACKUP"),
+                new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", "game_duration.dat"),
+                new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", "game_duration.dat-BACKUP"),
+                new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", "game_duration.dat-BACKUP.checksum"),
+                new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", "game_duration.dat.checksum"),
+                new XboxFile("PROFILE", "PROFILE", "profile.bin")
+            };
+            var nonXboxFiles = new[]
+            {
+                "GAME-AUTOSAVE1\\game.details", "GAME-AUTOSAVE1\\game.details-BACKUP", "GAME-AUTOSAVE1\\game_duration.dat",
+                "GAME-AUTOSAVE1\\game_duration.dat-BACKUP", "PROFILE\\profile.bin"
+            };
+            return new TranslationSimulator(Profile("DoomTheDarkAges"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("GAME-AUTOSAVE1", "game.details", "GAME-AUTOSAVE1\\game.details")]
+        [InlineData("GAME-AUTOSAVE1", "game.details-BACKUP", "GAME-AUTOSAVE1\\game.details-BACKUP")]
+        [InlineData("GAME-AUTOSAVE1", "game_duration.dat", "GAME-AUTOSAVE1\\game_duration.dat")]
+        [InlineData("GAME-AUTOSAVE1", "game_duration.dat-BACKUP", "GAME-AUTOSAVE1\\game_duration.dat-BACKUP")]
+        [InlineData("PROFILE", "profile.bin", "PROFILE\\profile.bin")]
+        public void DoomTheDarkAges_XboxFile_ReplacesSteamFileOfItsName(string container, string blob, string path)
+        {
+            var toNonXbox = DoomTheDarkAges().ToNonXbox(new XboxFile(container, container, blob));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("GAME-AUTOSAVE1\\game.details", "GAME-AUTOSAVE1", "game.details")]
+        [InlineData("GAME-AUTOSAVE1\\game_duration.dat", "GAME-AUTOSAVE1", "game_duration.dat")]
+        [InlineData("GAME-AUTOSAVE1\\game_duration.dat-BACKUP", "GAME-AUTOSAVE1", "game_duration.dat-BACKUP")]
+        [InlineData("PROFILE\\profile.bin", "PROFILE", "profile.bin")]
+        public void DoomTheDarkAges_SteamFile_ReplacesXboxBlob(string path, string container, string blob)
+        {
+            var toXbox = DoomTheDarkAges().ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(container, toXbox.XboxFile.ContainerName1);
+            Assert.Equal(container, toXbox.XboxFile.ContainerName2);
+            Assert.Equal(blob, toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("game_duration.dat.checksum")]
+        [InlineData("game_duration.dat-BACKUP.checksum")]
+        public void DoomTheDarkAges_Checksums_AreNotCovered(string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, DoomTheDarkAges().ToNonXbox(new XboxFile("GAME-AUTOSAVE1", "GAME-AUTOSAVE1", blob)).Outcome);
+        }
+
+        [Fact]
+        public void DoomTheDarkAges_OtherSlot_GoesToSteamFolderOfItsName()
+        {
+            var toNonXbox = DoomTheDarkAges().ToNonXbox(new XboxFile("GAME-AUTOSAVE2", "GAME-AUTOSAVE2", "game_duration.dat"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("GAME-AUTOSAVE2\\game_duration.dat", toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void DoomTheDarkAges_SteamOnlySlot_HasNoXboxContainerYet()
+        {
+            Assert.Equal(Outcome.NoContainer, DoomTheDarkAges().ToXbox("GAME-AUTOSAVE2\\game_duration.dat").Outcome);
+        }
+
+        #endregion
+
+        #region Shadow of the Tomb Raider (#382)
+
+        // Each Game Pass save is a container whose two names are the same, holding one data_98 blob.
+        // The Epic version keeps save1.dat and profile.dat, which pair with GameSlot1 and Profile.
+        // LastAutosave, LastBackup and LastCampsite have no file on the Epic side in the tables, and
+        // save202.dat has no container, so none of those is covered until someone shows where they go.
+        private static TranslationSimulator ShadowOfTheTombRaider()
+        {
+            // The tables as posted in #382, from v.0.4.17.
+            var xboxFiles = new[]
+            {
+                new XboxFile("GameSlot1", "GameSlot1", "data_98"),
+                new XboxFile("GameSlot2", "GameSlot2", "data_98"),
+                new XboxFile("LastAutosave", "LastAutosave", "data_98"),
+                new XboxFile("LastBackup", "LastBackup", "data_98"),
+                new XboxFile("LastCampsite", "LastCampsite", "data_98"),
+                new XboxFile("Profile", "Profile", "data_98")
+            };
+            var nonXboxFiles = new[] { "profile.dat", "save1.dat", "save202.dat" };
+            return new TranslationSimulator(Profile("ShadowOfTheTombRaider"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("GameSlot1", "save1.dat")]
+        [InlineData("Profile", "profile.dat")]
+        public void ShadowOfTheTombRaider_XboxFile_ReplacesEpicFile(string container, string path)
+        {
+            var toNonXbox = ShadowOfTheTombRaider().ToNonXbox(new XboxFile(container, container, "data_98"));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void ShadowOfTheTombRaider_SecondSlot_BecomesANewEpicFile()
+        {
+            var toNonXbox = ShadowOfTheTombRaider().ToNonXbox(new XboxFile("GameSlot2", "GameSlot2", "data_98"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("save2.dat", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("save1.dat", "GameSlot1")]
+        [InlineData("profile.dat", "Profile")]
+        public void ShadowOfTheTombRaider_EpicFile_ReplacesXboxBlob(string path, string container)
+        {
+            var toXbox = ShadowOfTheTombRaider().ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(container, toXbox.XboxFile.ContainerName1);
+            Assert.Equal(container, toXbox.XboxFile.ContainerName2);
+            Assert.Equal("data_98", toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("LastAutosave")]
+        [InlineData("LastBackup")]
+        [InlineData("LastCampsite")]
+        public void ShadowOfTheTombRaider_OtherContainers_AreNotCovered(string container)
+        {
+            Assert.Equal(Outcome.NoTranslation, ShadowOfTheTombRaider().ToNonXbox(new XboxFile(container, container, "data_98")).Outcome);
+        }
+
+        [Fact]
+        public void ShadowOfTheTombRaider_Save202_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, ShadowOfTheTombRaider().ToXbox("save202.dat").Outcome);
+        }
+
+        #endregion
+
+        #region John Carpenter's Toxic Commando (#384)
+
+        // The Game Pass version keeps the save in one container, MainConfig, with a blob for each file
+        // under cfg\. The Steam version keeps the same files loose in its config folder, each with a
+        // .backup beside it. Only the progress files both sides have are covered: user_settings.cfg is
+        // settings, and the Steam-only files (achievements.cfg, the progression caches, tutorial.cfg and
+        // others) have no blob on the Game Pass side to replace.
+        private static TranslationSimulator ToxicCommando()
+        {
+            // The tables as posted in #384, from v.0.4.17.
+            string[] blobs =
+            {
+                "achievements_common.cfg", "activityCards.cfg", "user_profile.cfg", "user_progression.cfg",
+                "user_progression_contracts_episodes_walkthrough.cfg", "user_progression_pve_character_progression.cfg",
+                "user_progression_pve_consumables_progression.cfg", "user_progression_pve_episodes_walkthrough.cfg",
+                "user_progression_pve_firearms_progression.cfg", "user_progression_pve_melees_progression.cfg",
+                "user_progression_pve_perks_progression.cfg", "user_progression_pve_profile_customization_progression.cfg",
+                "user_progression_pve_vehicle_progression.cfg", "user_settings.cfg"
+            };
+            var xboxFiles = blobs.Select(b => new XboxFile("MainConfig", "MainConfig", "cfg\\" + b)).ToArray();
+            string[] steamFiles =
+            {
+                "achievements.cfg", "achievements_common.cfg", "activityCards.cfg", "bi_progression.cfg", "pros.cfg",
+                "tutorial.cfg", "user_profile.cfg", "user_progression.cfg", "user_progression_cache.cfg",
+                "user_progression_cache_enemies.cfg", "user_progression_cache_others.cfg",
+                "user_progression_cache_received_dmg.cfg", "user_progression_cache_usages.cfg",
+                "user_progression_pve_character_progression.cfg", "user_progression_pve_consumables_progression.cfg",
+                "user_progression_pve_episodes_walkthrough.cfg", "user_progression_pve_firearms_progression.cfg",
+                "user_progression_pve_melees_progression.cfg", "user_progression_pve_perks_progression.cfg",
+                "user_progression_pve_profile_customization_progression.cfg", "user_progression_pve_vehicle_progression.cfg",
+                "user_settings.cfg"
+            };
+            var nonXboxFiles = steamFiles.Concat(steamFiles.Select(f => f + ".backup")).Concat(new[] { "steam_autocloud.vdf" }).ToArray();
+            return new TranslationSimulator(Profile("ToxicCommando"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("achievements_common.cfg")]
+        [InlineData("activityCards.cfg")]
+        [InlineData("user_profile.cfg")]
+        [InlineData("user_progression.cfg")]
+        [InlineData("user_progression_pve_character_progression.cfg")]
+        [InlineData("user_progression_pve_consumables_progression.cfg")]
+        [InlineData("user_progression_pve_episodes_walkthrough.cfg")]
+        [InlineData("user_progression_pve_firearms_progression.cfg")]
+        [InlineData("user_progression_pve_melees_progression.cfg")]
+        [InlineData("user_progression_pve_perks_progression.cfg")]
+        [InlineData("user_progression_pve_profile_customization_progression.cfg")]
+        [InlineData("user_progression_pve_vehicle_progression.cfg")]
+        public void ToxicCommando_SteamFile_ReplacesXboxBlob(string path)
+        {
+            var toXbox = ToxicCommando().ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("MainConfig", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("MainConfig", toXbox.XboxFile.ContainerName2);
+            Assert.Equal("cfg\\" + path, toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("achievements_common.cfg")]
+        [InlineData("user_profile.cfg")]
+        [InlineData("user_progression.cfg")]
+        [InlineData("user_progression_pve_vehicle_progression.cfg")]
+        public void ToxicCommando_XboxFile_ReplacesSteamFile(string path)
+        {
+            var toNonXbox = ToxicCommando().ToNonXbox(new XboxFile("MainConfig", "MainConfig", "cfg\\" + path));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void ToxicCommando_XboxOnlyContracts_BecomesANewSteamFile()
+        {
+            var toNonXbox = ToxicCommando().ToNonXbox(new XboxFile("MainConfig", "MainConfig", "cfg\\user_progression_contracts_episodes_walkthrough.cfg"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("user_progression_contracts_episodes_walkthrough.cfg", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("user_settings.cfg")]
+        [InlineData("user_profile.cfg.backup")]
+        [InlineData("achievements.cfg")]
+        [InlineData("bi_progression.cfg")]
+        [InlineData("pros.cfg")]
+        [InlineData("tutorial.cfg")]
+        [InlineData("user_progression_cache.cfg")]
+        [InlineData("user_progression_cache_enemies.cfg")]
+        [InlineData("steam_autocloud.vdf")]
+        public void ToxicCommando_SettingsBackupsAndSteamOnlyFiles_AreNotCovered(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, ToxicCommando().ToXbox(path).Outcome);
+        }
+
+        [Fact]
+        public void ToxicCommando_XboxSettings_AreNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, ToxicCommando().ToNonXbox(new XboxFile("MainConfig", "MainConfig", "cfg\\user_settings.cfg")).Outcome);
+        }
+
+        #endregion
+
+        #region SILENT HILL f (#386)
+
+        // Each Game Pass save is a container whose two names are the name of a .sav file in the other
+        // version's save folder, holding one Data blob. SaveSlotSystem goes the same way as the slots.
+        private static TranslationSimulator SilentHillF()
+        {
+            // The tables as posted in #386, from v.0.4.17.
+            var xboxFiles = new[] { "1", "100", "4", "System" }
+                .Select(s => new XboxFile("SaveSlot" + s, "SaveSlot" + s, "Data")).ToArray();
+            var nonXboxFiles = new[]
+            {
+                "SaveSlot1.sav", "SaveSlot100.sav", "SaveSlot101.sav", "SaveSlot102.sav", "SaveSlot2.sav",
+                "SaveSlot3.sav", "SaveSlot4.sav", "SaveSlotSystem.sav"
+            };
+            return new TranslationSimulator(Profile("SilentHillF"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("1")]
+        [InlineData("4")]
+        [InlineData("100")]
+        [InlineData("System")]
+        public void SilentHillF_PCSave_ReplacesXboxData(string slot)
+        {
+            var toXbox = SilentHillF().ToXbox("SaveSlot" + slot + ".sav");
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("SaveSlot" + slot, toXbox.XboxFile.ContainerName1);
+            Assert.Equal("SaveSlot" + slot, toXbox.XboxFile.ContainerName2);
+            Assert.Equal("Data", toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("1")]
+        [InlineData("4")]
+        [InlineData("100")]
+        [InlineData("System")]
+        public void SilentHillF_XboxSave_ReplacesPCFile(string slot)
+        {
+            var toNonXbox = SilentHillF().ToNonXbox(new XboxFile("SaveSlot" + slot, "SaveSlot" + slot, "Data"));
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("SaveSlot" + slot + ".sav", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("SaveSlot2.sav")]
+        [InlineData("SaveSlot3.sav")]
+        [InlineData("SaveSlot101.sav")]
+        [InlineData("SaveSlot102.sav")]
+        public void SilentHillF_PCOnlySlot_HasNoXboxContainerYet(string path)
+        {
+            Assert.Equal(Outcome.NoContainer, SilentHillF().ToXbox(path).Outcome);
+        }
+
+        [Fact]
+        public void SilentHillF_OtherXboxBlob_IsNotCovered()
+        {
+            Assert.Equal(Outcome.NoTranslation, SilentHillF().ToNonXbox(new XboxFile("SaveSlot1", "SaveSlot1", "Other")).Outcome);
+        }
+
+        #endregion
+
+        #region Hollow Knight: Silksong (#391)
+
+        // Each Game Pass slot N is a container saveN holding the blob userN.dat, the name of the other
+        // version's file. The other version keeps its files in a numbered folder per user, which the
+        // translation leaves to the save location (<user-id>). restoreN holds restore points and an
+        // older version's copy of the save, and sharedData holds sharedData.dat; none is covered yet.
+        private static readonly XboxFile[] SilksongXboxFiles =
+        {
+            // The Xbox table as posted in #391, from v.0.4.17.
+            new XboxFile("restore4", "restore4", "NODELrestoreData1.dat"),
+            new XboxFile("restore4", "restore4", "user4_1.0.30000.dat"),
+            new XboxFile("save4", "save4", "user4.dat"),
+            new XboxFile("sharedData", "sharedData", "sharedData.dat")
+        };
+
+        // The non-Xbox table as posted, with "6144\" in front of every save file because the save
+        // location shown was the folder above the user's own.
+        private static readonly string[] SilksongPostedFiles = new[] { "AppConfig.ini", "Player-prev.log", "Player.log" }
+            .Concat(SilksongUserFolderFiles().Select(f => "6144\\" + f)).ToArray();
+
+        private static string[] SilksongUserFolderFiles()
+        {
+            var files = new List<string> { "shared.dat", "user1.dat", "user1.dat.bak1", "user1_1.0.28650.dat" };
+            files.AddRange(new[] { 1, 12, 25 }.Select(n => "Restore_Points1\\NODELrestoreData" + n + ".dat"));
+            files.AddRange(Enumerable.Range(16, 21).Where(n => n != 25).Select(n => "Restore_Points1\\restoreData" + n + ".dat"));
+            return files.ToArray();
+        }
+
+        /// <summary>The same files, listed from the user's own folder, as the entry's save location gives them.</summary>
+        private static TranslationSimulator Silksong()
+        {
+            return new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongUserFolderFiles());
+        }
+
+        [Fact]
+        public void Silksong_PostedTable_HasTwentySevenFilesInTheUserFolder()
+        {
+            Assert.Equal(27, SilksongUserFolderFiles().Length);
+            Assert.Equal(30, SilksongPostedFiles.Length);
+        }
+
+        [Fact]
+        public void Silksong_PCSlot1_NeedsANewXboxContainer()
+        {
+            // The posted Xbox save has slot 4 only, so the tool asks to create save1 for the PC's slot 1.
+            Assert.Equal(Outcome.NoContainer, Silksong().ToXbox("user1.dat").Outcome);
+
+            string problem;
+            string[] names = Profile("HollowKnightSilksong").Single().NewContainerNames("user1.dat", TranslationSimulator.XboxProfileID, out problem);
+            Assert.Null(problem);
+            Assert.Equal(new[] { "save1", "save1" }, names);
+        }
+
+        [Fact]
+        public void Silksong_XboxSlot4_BecomesANewPCFile()
+        {
+            var toNonXbox = Silksong().ToNonXbox(new XboxFile("save4", "save4", "user4.dat"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("user4.dat", toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void Silksong_SameSlotOnBothSides_ReplacesTheOtherFile()
+        {
+            var simulator = new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongUserFolderFiles().Concat(new[] { "user4.dat" }).ToArray());
+
+            var toXbox = simulator.ToXbox("user4.dat");
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("save4", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("user4.dat", toXbox.XboxFile.FileID);
+
+            var toNonXbox = simulator.ToNonXbox(new XboxFile("save4", "save4", "user4.dat"));
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("user4.dat", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("shared.dat")]
+        [InlineData("user1.dat.bak1")]
+        [InlineData("user1_1.0.28650.dat")]
+        [InlineData("Restore_Points1\\NODELrestoreData1.dat")]
+        [InlineData("Restore_Points1\\restoreData16.dat")]
+        public void Silksong_PCFilesBesideTheSave_AreNotCovered(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, Silksong().ToXbox(path).Outcome);
+        }
+
+        [Theory]
+        [InlineData("restore4", "NODELrestoreData1.dat")]
+        [InlineData("restore4", "user4_1.0.30000.dat")]
+        [InlineData("sharedData", "sharedData.dat")]
+        public void Silksong_XboxFilesBesideTheSave_AreNotCovered(string container, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, Silksong().ToNonXbox(new XboxFile(container, container, blob)).Outcome);
+        }
+
+        [Fact]
+        public void Silksong_SaveListedFromTheFolderAbove_IsNotCovered()
+        {
+            // With the save location left at the folder above the user's own, as in the posted table,
+            // the save is not found. The reporter has to pick the numbered folder.
+            var simulator = new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongPostedFiles);
+
+            Assert.Equal(Outcome.NoTranslation, simulator.ToXbox("6144\\user1.dat").Outcome);
+        }
+
+        #endregion
+
+        #region Ori and the Will of the Wisps (#394)
+
+        // The tables posted in #394. Game Pass keeps everything in one container, SaveGame, whose second
+        // name the table shows as race-wellspring1AdjacentFriends, the name of one of its own blobs, so
+        // the translation does not depend on it. Beside the save and its backups the container holds
+        // settings, achievement caches and race leaderboards, which stay out.
+        private const string OriContainer2 = "race-wellspring1AdjacentFriends";
+
+        private static readonly string[] OriXboxBlobs =
+        {
+            "GameSettings", "UberState0", "UberState0_bkup0", "UberState0_bkup1", "UberState0_bkup2", "UberState0_bkup3",
+            "UberState0_bkup4", "UberState0_bkup5", "UberState0_bkup6", "UberState0_bkup7", "UberState0_bkup8", "UberState0_bkup9",
+            "cacheForliveuser-2596271570908535GrdkAchievements", "cacheForliveuser-2596271570908535PlayFabAchievements",
+            "cacheForliveuser-2596271570908535PlayFabAchievements.bindata", "cacheForliveuser-2596271570908535PlayFabStatistics",
+            "cacheForliveuser-2596271570908535PlayFabStatistics.bindata", "cacheForliveuser-2596271570908535XboxOneAchievements.bindata",
+            "race-desert1AdjacentFriends", "race-desert1AdjacentFriends.bindata", "race-desert1AdjacentFriendsOverall.bindata",
+            "race-desert1AdjacentMyScore.bindata", "race-desert1AdjacentOverall.bindata", "race-hornbugNormal1AdjacentFriends",
+            "race-kwolok1AdjacentFriends", "race-kwolok1AdjacentFriends.bindata", "race-kwolok1AdjacentFriendsOverall.bindata",
+            "race-kwolok1AdjacentMyScore.bindata", "race-kwolok1AdjacentOverall.bindata", "race-kwolokBossNormal1AdjacentFriends",
+            "race-lumaPools1AdjacentFriends", "race-lumaPools1AdjacentFriends.bindata", "race-lumaPools1AdjacentFriendsOverall.bindata",
+            "race-lumaPools1AdjacentMyScore.bindata", "race-lumaPools1AdjacentOverall.bindata", "race-watermillEscape1AdjacentFriends",
+            "race-wellspring1AdjacentFriends", "race-wellspring1AdjacentFriends.bindata", "race-wellspring1AdjacentFriendsOverall.bindata",
+            "race-wellspring1AdjacentMyScore.bindata", "race-wellspring1AdjacentOverall.bindata", "race-wind1AdjacentMyScore.bindata"
+        };
+
+        private static readonly string[] OriSteamFiles =
+        {
+            "cacheForsteamUser-76561197970322902PlayFabAchievements.bindata", "cacheForsteamUser-76561197970322902PlayFabStatistics.bindata",
+            "cacheForsteamUser-76561197970322902SteamAchievements.bindata", "ClockSkew.bindata", "ControllerButtonRemaps.txt",
+            "KeyRebindings.txt", "saveFile0.uberstate", "saveFile0_bkup0.uberstate", "settings.bin", "steam_autocloud.vdf"
+        };
+
+        private static TranslationSimulator OriWillOfTheWisps()
+        {
+            var xboxFiles = OriXboxBlobs.Select(b => new XboxFile("SaveGame", OriContainer2, b)).ToArray();
+            return new TranslationSimulator(Profile("OriAndTheWillOfTheWisps"), xboxFiles, OriSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("UberState0", "saveFile0.uberstate")]
+        [InlineData("UberState0_bkup0", "saveFile0_bkup0.uberstate")]
+        public void Ori_SaveOnBothSides_MapsBothWays(string blob, string file)
+        {
+            TranslationSimulator game = OriWillOfTheWisps();
+
+            var toNonXbox = game.ToNonXbox(new XboxFile("SaveGame", OriContainer2, blob));
+            var toXbox = game.ToXbox(file);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(file, toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(new XboxFile("SaveGame", OriContainer2, blob).ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Ori_XboxBackupMissingOnSteam_IsCreated()
+        {
+            var result = OriWillOfTheWisps().ToNonXbox(new XboxFile("SaveGame", OriContainer2, "UberState0_bkup9"));
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal("saveFile0_bkup9.uberstate", result.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("GameSettings")]
+        [InlineData("cacheForliveuser-2596271570908535GrdkAchievements")]
+        [InlineData("race-wellspring1AdjacentFriends")]
+        [InlineData("race-desert1AdjacentMyScore.bindata")]
+        public void Ori_XboxFilesBesideTheSave_AreNotCovered(string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, OriWillOfTheWisps().ToNonXbox(new XboxFile("SaveGame", OriContainer2, blob)).Outcome);
+        }
+
+        [Theory]
+        [InlineData("settings.bin")]
+        [InlineData("KeyRebindings.txt")]
+        [InlineData("steam_autocloud.vdf")]
+        [InlineData("cacheForsteamUser-76561197970322902SteamAchievements.bindata")]
+        public void Ori_SteamFilesBesideTheSave_AreNotCovered(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, OriWillOfTheWisps().ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region Dune: Awakening (#303, #304)
+
+        // Each folder of the other version's save is a container: userdatastorage for the top folder,
+        // userdatastorage/<folder> for the ones below it, with no second name, and each file is a blob of
+        // its own name. The prd_i3d containers and prd-i3d folders are caches of online worlds, named
+        // differently on each store, and are not covered.
+        private static readonly string[] DuneSoloFiles =
+        {
+            "CcAndPbeCheckpoint.json", "CharacterData.json", "ClothedAppearance.json", "CurrentDimension",
+            "FactionId.json", "Level.json", "LoreObjectHistory.json", "MostRecentDimension", "WornItems.json"
+        };
+
+        private static readonly string[] DuneClientData =
+        {
+            "03762f54ae8f395c1b657a440c65a855.data", "c3b654a99de63b278451a510c781427a.data",
+            "f7abac98e71721896487ba1b3e115532.data"
+        };
+
+        private static string[] DuneAutosaves()
+        {
+            return Enumerable.Range(0, 10).SelectMany(n => new[] { n + ".bak", n + ".meta" }).ToArray();
+        }
+
+        // The 40 Game Pass files the translation covers, as posted in #303.
+        private static XboxFile[] DuneCoveredXboxFiles()
+        {
+            var files = new List<XboxFile>();
+            foreach (string f in new[] { "CharacterList.json", "LastCharacter.json", "game.db", "game_prepatch.db" })
+                files.Add(new XboxFile("userdatastorage", "", f));
+            foreach (string f in new[] { "326ab402b243d997091e17fb308838b1.data", "c2326036bfe27a416c84a6e1bed1f2cb.data" })
+                files.Add(new XboxFile("userdatastorage/ClientPersistence", "", f));
+            foreach (string f in DuneSoloFiles)
+                files.Add(new XboxFile("userdatastorage/SOLO", "", f));
+            foreach (string f in DuneClientData)
+                files.Add(new XboxFile("userdatastorage/SOLO/ClientPersistence", "", f));
+            foreach (string f in new[] { "DeepDesert_FogOfWarTrail.data", "HaggaBasin_FogOfWarTrail.data" })
+                files.Add(new XboxFile("userdatastorage/SOLO/FogOfWar", "", f));
+            foreach (string f in DuneAutosaves())
+                files.Add(new XboxFile("userdatastorage/autosave", "", f));
+            return files.ToArray();
+        }
+
+        private static XboxFile[] DuneOnlineCacheXboxFiles()
+        {
+            const string cache = "userdatastorage/prd_i3d_jp_tokyo_enlightened_mesa";
+            var files = new List<XboxFile>();
+            foreach (string f in new[] { "CcAndPbeCheckpoint.json", "CharacterData.json", "ClothedAppearance.json", "CurrentDimension",
+                                         "FactionId.json", "Level.json", "MostRecentDimension", "NpeCheckpointId.json", "WornItems.json" })
+                files.Add(new XboxFile(cache, "", f));
+            foreach (string f in DuneClientData)
+                files.Add(new XboxFile(cache + "/ClientPersistence", "", f));
+            files.Add(new XboxFile(cache + "/FogOfWar", "", "HaggaBasin_FogOfWarTrail.data"));
+            return files.ToArray();
+        }
+
+        private static readonly string[] DuneOnlineCacheFolders = { "prd-i3d-hk-hong-kong-old-ayre", "prd-i3d-jp-tokyo-frozen-stratovolcano" };
+
+        private static string[] DuneNonXboxFiles()
+        {
+            var files = new List<string> { "CharacterList.json", "game.db", "game_prepatch.db", "LastCharacter.json" };
+            files.AddRange(DuneAutosaves().Select(f => "autosave\\" + f));
+            files.Add("ClientPersistence\\326ab402b243d997091e17fb308838b1.data");
+            files.Add("ClientPersistence\\c2326036bfe27a416c84a6e1bed1f2cb.data");
+            foreach (string folder in DuneOnlineCacheFolders)
+            {
+                files.AddRange(DuneSoloFiles.Select(f => folder + "\\" + f));
+                files.AddRange(DuneClientData.Select(f => folder + "\\ClientPersistence\\" + f));
+                files.Add(folder + "\\FogOfWar\\HaggaBasin_FogOfWarTrail.data");
+            }
+            files.AddRange(DuneSoloFiles.Select(f => "SOLO\\" + f));
+            files.Add("SOLO\\NpeCheckpointId.json");
+            files.AddRange(DuneClientData.Select(f => "SOLO\\ClientPersistence\\" + f));
+            files.Add("SOLO\\FogOfWar\\HaggaBasin_FogOfWarTrail.data");
+            return files.ToArray();
+        }
+
+        private static TranslationSimulator DuneAwakening()
+        {
+            return new TranslationSimulator(Profile("DuneAwakening"),
+                DuneCoveredXboxFiles().Concat(DuneOnlineCacheXboxFiles()).ToArray(), DuneNonXboxFiles());
+        }
+
+        private static string DunePathFor(XboxFile file)
+        {
+            string folder = file.ContainerName1.Substring("userdatastorage".Length).TrimStart('/').Replace('/', '\\');
+            return folder.Length == 0 ? file.FileID : folder + "\\" + file.FileID;
+        }
+
+        [Fact]
+        public void Dune_CoversTheFortyFilesTheContributorCopied()
+        {
+            Assert.Equal(40, DuneCoveredXboxFiles().Length);
+        }
+
+        [Fact]
+        public void Dune_XboxSave_GoesToTheFileOfTheSameNameInTheMatchingFolder()
+        {
+            var sim = DuneAwakening();
+            foreach (XboxFile file in DuneCoveredXboxFiles())
+            {
+                var toNonXbox = sim.ToNonXbox(file);
+                Assert.Equal(DunePathFor(file), toNonXbox.PathOnDisk);
+                // The Steam save in #303 has no Deep Desert fog of war yet, so that one file is created.
+                Assert.Equal(file.FileID == "DeepDesert_FogOfWarTrail.data" ? Outcome.NewFile : Outcome.ExistingFile, toNonXbox.Outcome);
+            }
+        }
+
+        [Fact]
+        public void Dune_PCSave_ReplacesTheBlobOfTheSameName()
+        {
+            // Each file must land in its own blob, not in the first blob of the container (#304).
+            var sim = DuneAwakening();
+            foreach (XboxFile file in DuneCoveredXboxFiles().Where(f => f.FileID != "DeepDesert_FogOfWarTrail.data"))
+            {
+                var toXbox = sim.ToXbox(DunePathFor(file));
+                Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+                Assert.Equal(file.ContainerName1, toXbox.XboxFile.ContainerName1);
+                Assert.Equal(file.FileID, toXbox.XboxFile.FileID);
+            }
+        }
+
+        [Fact]
+        public void Dune_PCOnlyFile_BecomesANewBlobOfItsOwnName()
+        {
+            var toXbox = DuneAwakening().ToXbox("SOLO\\NpeCheckpointId.json");
+
+            Assert.Equal(Outcome.NewFile, toXbox.Outcome);
+            Assert.Equal("userdatastorage/SOLO", toXbox.XboxFile.ContainerName1);
+            Assert.Equal("NpeCheckpointId.json", toXbox.NewFileID);
+        }
+
+        [Fact]
+        public void Dune_OnlineWorldCaches_AreNotCovered()
+        {
+            var sim = DuneAwakening();
+            foreach (XboxFile file in DuneOnlineCacheXboxFiles())
+                Assert.Equal(Outcome.NoTranslation, sim.ToNonXbox(file).Outcome);
+            foreach (string path in DuneNonXboxFiles().Where(p => p.StartsWith("prd-i3d-")))
+                Assert.Equal(Outcome.NoTranslation, sim.ToXbox(path).Outcome);
         }
 
         #endregion

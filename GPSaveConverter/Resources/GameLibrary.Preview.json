@@ -1,4 +1,4 @@
-{
+﻿{
   "Version": "2026-10-15",
   "GameInfo": [
     {
@@ -109,6 +109,21 @@
       ]
     },
     {
+      "Name": "Escape the Backrooms",
+      "PackageName": "SecretMode.EscapetheBackrooms_w0mtarpevwbkm",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\EscapeTheBackrooms\\Saved\\SaveGames\\",
+      "Issues": [ 318 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${Save}\\.sav",
+          "XboxFileID": "Data",
+          "ContainerName1": "${Save}",
+          "ContainerName2": "${Save}",
+          "NamedRegexGroups": [ "(?<Save>MAINSAVE|MULTIPLAYER_[A-Za-z0-9_]+)" ]
+        }
+      ]
+    },
+    {
       "Name": "Generation Zero",
       "PackageName": "AvalancheStudios.GenerationZero_m0byj0nmrybdr",
       "Issues": [ 144 ],
@@ -134,6 +149,22 @@
           "ContainerName1": "UE4DefaultSaveGameContainer",
           "ContainerName2": "UE4DefaultSaveGameContainer",
           "NamedRegexGroups": [ "(?<BaseName>HellbladeExtSaveData|HellbladeSave_0)" ]
+        }
+      ]
+    },
+    {
+      "Name": "Hollow Knight: Silksong",
+      "PackageName": "TeamCherry.HollowKnightSilksong_y4jvztpgccj42",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\Team Cherry\\Hollow Knight Silksong\\<user-id>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 391 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "user${Slot}\\.dat",
+          "XboxFileID": "user${Slot}\\.dat",
+          "ContainerName1": "save${Slot}",
+          "ContainerName2": "save${Slot}",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
         }
       ]
     },
@@ -423,6 +454,178 @@
           "ContainerName1": "${Slot}",
           "ContainerName2": "${Slot}",
           "NamedRegexGroups": [ "(?<Slot>GameSaveData[0-9]+)" ]
+        }
+      ]
+    },
+    {
+      "Name": "The Witcher 3: Wild Hunt – Game of the Year Edition",
+      "PackageName": "CDPROJEKTSA.Witcher3GOTY_0xkrdv0gjmk28",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\Documents\\The Witcher 3\\gamesaves\\",
+      "Issues": [ 305 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${Kind}_${Id}_${Stamp}\\.sav",
+          "XboxFileID": "sav",
+          "ContainerName1": "${Kind}_${Id}_${Stamp}",
+          "ContainerName2": "${Id}",
+          "NamedRegexGroups": [ "(?<Kind>[A-Za-z]+)", "(?<Id>[0-9a-f]+)", "(?<Stamp>[0-9a-f]+_[0-9a-f]+)" ]
+        }
+      ]
+    },
+    {
+      "Name": "Battletoads",
+      "PackageName": "Microsoft.Frogspawn_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "<Steam-folder>\\userdata\\<user-id>\\1244950\\remote\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 334 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "bkp\\\\GameSave",
+          "XboxFileID": "GameSave",
+          "ContainerName1": "SeasonOne",
+          "ContainerName2": "SeasonOne",
+          "NamedRegexGroups": []
+        }
+      ]
+    },
+    {
+      "Name": "State of Decay 2",
+      "PackageName": "Microsoft.Dayton_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\StateOfDecay2\\Saved\\Steam\\<user-id_SteamID64>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 339 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "[0-9]+\\\\Release\\\\v2\\\\${FileName}\\.sav",
+          "XboxFileID": "Release/v2/${FileName}",
+          "ContainerName1": "UE4DefaultSaveGameContainer",
+          "ContainerName2": "StateOfDecay2",
+          "NamedRegexGroups": [ "(?<FileName>SaveGame_[A-Za-z0-9]+_[0-9]+|SaveUser)" ]
+        }
+      ]
+    },
+    {
+      "Name": "PowerWash Simulator 2",
+      "PackageName": "FuturLabLtd.PowerWashSimulator2_2xkwfxww5pj0p",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\FuturLab\\PowerWash Simulator 2\\PC_Steam\\SaveData\\",
+      "Issues": [ 341 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${UserId}\\\\player\\.sav",
+          "XboxFileID": "Player\\.sav\\.${UserId}",
+          "ContainerName1": "${UserId}",
+          "ContainerName2": "${UserId}",
+          "NamedRegexGroups": [ "(?<UserId>[0-9]+)" ]
+        }
+      ]
+    },
+    {
+      "Name": "Star Wars Battlefront",
+      "PackageName": "Xbox360BackwardCompatibil.274616A2FE62_ksqcvrsvwz2jp",
+      "Issues": [ 344 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "U4c410011\\\\${File}",
+          "XboxFileID": "${File}",
+          "ContainerName1": "U4c410011",
+          "ContainerName2": "Title Metadata",
+          "NamedRegexGroups": [ "(?<File>[^\\\\/]+)" ]
+        },
+        {
+          "NonXboxFilename": "U4c410011_${SaveFolder}\\\\${File}",
+          "XboxFileID": "${File}",
+          "ContainerName1": "U4c410011/${SaveFolder}",
+          "ContainerName2": ".+",
+          "NamedRegexGroups": [ "(?<SaveFolder>[0-9A-Fa-f]+)", "(?<File>[^\\\\/]+)" ]
+        }
+      ]
+    },
+    {
+      "Name": "Ball X Pit",
+      "PackageName": "DevolverDigital.BallxPit_6kzv4j18v0c96",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\Kenny Sun\\BALL x PIT\\",
+      "Issues": [ 347, 352 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "saveslotinfo\\.balls",
+          "XboxFileID": "Save_Data",
+          "ContainerName1": "Balls_Saves",
+          "ContainerName2": "Balls_Saves",
+          "NamedRegexGroups": []
+        }
+      ]
+    },
+    {
+      "Name": "The Outer Worlds 2",
+      "PackageName": "Microsoft.OE-Arkansas_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\Saved Games\\TheOuterWorlds2\\",
+      "Issues": [ 377 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${Save}\\\\SaveGame\\.dat",
+          "XboxFileID": "SavedState\\.dat",
+          "ContainerName1": "${Save}",
+          "ContainerName2": "TOW Save Game",
+          "NamedRegexGroups": [ "(?<Save>[0-9A-Za-z]+)" ]
+        },
+        {
+          "NonXboxFilename": "${Save}\\\\${File}",
+          "XboxFileID": "${File}",
+          "ContainerName1": "${Save}",
+          "ContainerName2": "TOW Save Game",
+          "NamedRegexGroups": [ "(?<Save>[0-9A-Za-z]+)", "(?<File>Metadata\\.dat|SaveGameScreenshot\\.png)" ]
+        }
+      ]
+    },
+    {
+      "Name": "DOOM: The Dark Ages",
+      "PackageName": "BethesdaSoftworks.ProjectTitan_3275kfvn8vcwc",
+      "BaseNonXboxSaveLocation": "<Steam-folder>\\userdata\\<user-id>\\3017860\\remote\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 379 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${Folder}\\\\${File}",
+          "XboxFileID": "${File}",
+          "ContainerName1": "${Folder}",
+          "ContainerName2": "${Folder}",
+          "NamedRegexGroups": [ "(?<Folder>GAME-[A-Z0-9]+|PROFILE)", "(?<File>game\\.details|game\\.details-BACKUP|game_duration\\.dat|game_duration\\.dat-BACKUP|profile\\.bin)" ]
+        }
+      ]
+    },
+    {
+      "Name": "Shadow of the Tomb Raider",
+      "PackageName": "39C668CD.TombRaider11BaseGame_r7bfsmp40f67j",
+      "Issues": [ 382 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "save${Slot}\\.dat",
+          "XboxFileID": "data_98",
+          "ContainerName1": "GameSlot${Slot}",
+          "ContainerName2": "GameSlot${Slot}",
+          "NamedRegexGroups": [ "(?<Slot>[1-9][0-9]?)" ]
+        },
+        {
+          "NonXboxFilename": "profile\\.dat",
+          "XboxFileID": "data_98",
+          "ContainerName1": "Profile",
+          "ContainerName2": "Profile",
+          "NamedRegexGroups": []
+        }
+      ]
+    },
+    {
+      "Name": "Ori and the Will of the Wisps",
+      "PackageName": "Microsoft.Patagonia_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\Ori and the Will of The Wisps\\",
+      "Issues": [ 394 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "saveFile${FileSlot}.uberstate",
+          "XboxFileID": "UberState${FileSlot}",
+          "ContainerName1": "SaveGame",
+          "ContainerName2": ".*",
+          "NamedRegexGroups": [ "(?<FileSlot>[0-9]+(?:_bkup[0-9]+)?)" ]
         }
       ]
     }

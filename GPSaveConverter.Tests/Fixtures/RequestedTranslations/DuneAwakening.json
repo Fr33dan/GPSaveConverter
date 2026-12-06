@@ -5,7 +5,7 @@
   "FileTranslations": [
     {
       "NonXboxFilename": "${FileName}",
-      "XboxFileID": "(?<FileName>[\\w\\-. ]+)",
+      "XboxFileID": "${FileName}",
       "ContainerName1": "userdatastorage",
       "ContainerName2": "",
       "NamedRegexGroups": [
@@ -14,7 +14,7 @@
     },
     {
       "NonXboxFilename": "ClientPersistence\\\\${FileName}",
-      "XboxFileID": "(?<FileName>[\\w\\-. ]+)",
+      "XboxFileID": "${FileName}",
       "ContainerName1": "userdatastorage/ClientPersistence",
       "ContainerName2": "",
       "NamedRegexGroups": [
@@ -23,7 +23,7 @@
     },
     {
       "NonXboxFilename": "autosave\\\\${FileName}",
-      "XboxFileID": "(?<FileName>[\\w\\-. ]+)",
+      "XboxFileID": "${FileName}",
       "ContainerName1": "userdatastorage/autosave",
       "ContainerName2": "",
       "NamedRegexGroups": [
@@ -32,7 +32,7 @@
     },
     {
       "NonXboxFilename": "SOLO\\\\${FileName}",
-      "XboxFileID": "(?<FileName>[\\w\\-. ]+)",
+      "XboxFileID": "${FileName}",
       "ContainerName1": "userdatastorage/SOLO",
       "ContainerName2": "",
       "NamedRegexGroups": [
@@ -41,7 +41,7 @@
     },
     {
       "NonXboxFilename": "SOLO\\\\ClientPersistence\\\\${FileName}",
-      "XboxFileID": "(?<FileName>[\\w\\-. ]+)",
+      "XboxFileID": "${FileName}",
       "ContainerName1": "userdatastorage/SOLO/ClientPersistence",
       "ContainerName2": "",
       "NamedRegexGroups": [
@@ -50,7 +50,7 @@
     },
     {
       "NonXboxFilename": "SOLO\\\\FogOfWar\\\\${FileName}",
-      "XboxFileID": "(?<FileName>[\\w\\-. ]+)",
+      "XboxFileID": "${FileName}",
       "ContainerName1": "userdatastorage/SOLO/FogOfWar",
       "ContainerName2": "",
       "NamedRegexGroups": [

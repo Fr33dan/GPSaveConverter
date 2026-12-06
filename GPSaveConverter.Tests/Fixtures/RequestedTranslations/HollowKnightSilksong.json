@@ -1,0 +1,15 @@
+{
+  "Name": "Hollow Knight: Silksong",
+  "PackageName": "TeamCherry.HollowKnightSilksong_y4jvztpgccj42",
+  "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\Team Cherry\\Hollow Knight Silksong\\<user-id>\\",
+  "TargetProfileTypes": [ "Steam" ],
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "user${Slot}\\.dat",
+      "XboxFileID": "user${Slot}\\.dat",
+      "ContainerName1": "save${Slot}",
+      "ContainerName2": "save${Slot}",
+      "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
+    }
+  ]
+}
