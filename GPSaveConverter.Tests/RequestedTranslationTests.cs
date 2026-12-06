@@ -78,6 +78,7 @@ namespace GPSaveConverter.Tests
         [InlineData("ShadowOfTheTombRaider")]
         [InlineData("ToxicCommando")]
         [InlineData("HollowKnightSilksong")]
+        [InlineData("OriAndTheWillOfTheWisps")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4040,6 +4041,91 @@ namespace GPSaveConverter.Tests
             var simulator = new TranslationSimulator(Profile("HollowKnightSilksong"), SilksongXboxFiles, SilksongPostedFiles);
 
             Assert.Equal(Outcome.NoTranslation, simulator.ToXbox("6144\\user1.dat").Outcome);
+        }
+
+        #endregion
+
+        #region Ori and the Will of the Wisps (#394)
+
+        // The tables posted in #394. Game Pass keeps everything in one container, SaveGame, whose second
+        // name the table shows as race-wellspring1AdjacentFriends, the name of one of its own blobs, so
+        // the translation does not depend on it. Beside the save and its backups the container holds
+        // settings, achievement caches and race leaderboards, which stay out.
+        private const string OriContainer2 = "race-wellspring1AdjacentFriends";
+
+        private static readonly string[] OriXboxBlobs =
+        {
+            "GameSettings", "UberState0", "UberState0_bkup0", "UberState0_bkup1", "UberState0_bkup2", "UberState0_bkup3",
+            "UberState0_bkup4", "UberState0_bkup5", "UberState0_bkup6", "UberState0_bkup7", "UberState0_bkup8", "UberState0_bkup9",
+            "cacheForliveuser-2596271570908535GrdkAchievements", "cacheForliveuser-2596271570908535PlayFabAchievements",
+            "cacheForliveuser-2596271570908535PlayFabAchievements.bindata", "cacheForliveuser-2596271570908535PlayFabStatistics",
+            "cacheForliveuser-2596271570908535PlayFabStatistics.bindata", "cacheForliveuser-2596271570908535XboxOneAchievements.bindata",
+            "race-desert1AdjacentFriends", "race-desert1AdjacentFriends.bindata", "race-desert1AdjacentFriendsOverall.bindata",
+            "race-desert1AdjacentMyScore.bindata", "race-desert1AdjacentOverall.bindata", "race-hornbugNormal1AdjacentFriends",
+            "race-kwolok1AdjacentFriends", "race-kwolok1AdjacentFriends.bindata", "race-kwolok1AdjacentFriendsOverall.bindata",
+            "race-kwolok1AdjacentMyScore.bindata", "race-kwolok1AdjacentOverall.bindata", "race-kwolokBossNormal1AdjacentFriends",
+            "race-lumaPools1AdjacentFriends", "race-lumaPools1AdjacentFriends.bindata", "race-lumaPools1AdjacentFriendsOverall.bindata",
+            "race-lumaPools1AdjacentMyScore.bindata", "race-lumaPools1AdjacentOverall.bindata", "race-watermillEscape1AdjacentFriends",
+            "race-wellspring1AdjacentFriends", "race-wellspring1AdjacentFriends.bindata", "race-wellspring1AdjacentFriendsOverall.bindata",
+            "race-wellspring1AdjacentMyScore.bindata", "race-wellspring1AdjacentOverall.bindata", "race-wind1AdjacentMyScore.bindata"
+        };
+
+        private static readonly string[] OriSteamFiles =
+        {
+            "cacheForsteamUser-76561197970322902PlayFabAchievements.bindata", "cacheForsteamUser-76561197970322902PlayFabStatistics.bindata",
+            "cacheForsteamUser-76561197970322902SteamAchievements.bindata", "ClockSkew.bindata", "ControllerButtonRemaps.txt",
+            "KeyRebindings.txt", "saveFile0.uberstate", "saveFile0_bkup0.uberstate", "settings.bin", "steam_autocloud.vdf"
+        };
+
+        private static TranslationSimulator OriWillOfTheWisps()
+        {
+            var xboxFiles = OriXboxBlobs.Select(b => new XboxFile("SaveGame", OriContainer2, b)).ToArray();
+            return new TranslationSimulator(Profile("OriAndTheWillOfTheWisps"), xboxFiles, OriSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("UberState0", "saveFile0.uberstate")]
+        [InlineData("UberState0_bkup0", "saveFile0_bkup0.uberstate")]
+        public void Ori_SaveOnBothSides_MapsBothWays(string blob, string file)
+        {
+            TranslationSimulator game = OriWillOfTheWisps();
+
+            var toNonXbox = game.ToNonXbox(new XboxFile("SaveGame", OriContainer2, blob));
+            var toXbox = game.ToXbox(file);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(file, toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(new XboxFile("SaveGame", OriContainer2, blob).ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Ori_XboxBackupMissingOnSteam_IsCreated()
+        {
+            var result = OriWillOfTheWisps().ToNonXbox(new XboxFile("SaveGame", OriContainer2, "UberState0_bkup9"));
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal("saveFile0_bkup9.uberstate", result.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("GameSettings")]
+        [InlineData("cacheForliveuser-2596271570908535GrdkAchievements")]
+        [InlineData("race-wellspring1AdjacentFriends")]
+        [InlineData("race-desert1AdjacentMyScore.bindata")]
+        public void Ori_XboxFilesBesideTheSave_AreNotCovered(string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, OriWillOfTheWisps().ToNonXbox(new XboxFile("SaveGame", OriContainer2, blob)).Outcome);
+        }
+
+        [Theory]
+        [InlineData("settings.bin")]
+        [InlineData("KeyRebindings.txt")]
+        [InlineData("steam_autocloud.vdf")]
+        [InlineData("cacheForsteamUser-76561197970322902SteamAchievements.bindata")]
+        public void Ori_SteamFilesBesideTheSave_AreNotCovered(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, OriWillOfTheWisps().ToXbox(path).Outcome);
         }
 
         #endregion

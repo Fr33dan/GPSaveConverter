@@ -613,6 +613,21 @@
           "NamedRegexGroups": []
         }
       ]
+    },
+    {
+      "Name": "Ori and the Will of the Wisps",
+      "PackageName": "Microsoft.Patagonia_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\Ori and the Will of The Wisps\\",
+      "Issues": [ 394 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "saveFile${FileSlot}.uberstate",
+          "XboxFileID": "UberState${FileSlot}",
+          "ContainerName1": "SaveGame",
+          "ContainerName2": ".*",
+          "NamedRegexGroups": [ "(?<FileSlot>[0-9]+(?:_bkup[0-9]+)?)" ]
+        }
+      ]
     }
   ]
 }
