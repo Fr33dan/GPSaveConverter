@@ -628,6 +628,22 @@
           "NamedRegexGroups": [ "(?<FileSlot>[0-9]+(?:_bkup[0-9]+)?)" ]
         }
       ]
+    },
+    {
+      "Name": "FINAL FANTASY VII REBIRTH",
+      "PackageName": "39EA002F.EXED2_n746a19ndrrjg",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\Documents\\My Games\\FINAL FANTASY VII REBIRTH\\Steam\\<user-id>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 396 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "ff7rebirth${Slot}\\.sav",
+          "XboxFileID": "Data",
+          "ContainerName1": "ff7rebirth${Slot}",
+          "ContainerName2": "",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]{3}|common)" ]
+        }
+      ]
     }
   ]
 }

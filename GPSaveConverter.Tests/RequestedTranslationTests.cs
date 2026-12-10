@@ -80,6 +80,7 @@ namespace GPSaveConverter.Tests
         [InlineData("HollowKnightSilksong")]
         [InlineData("OriAndTheWillOfTheWisps")]
         [InlineData("DuneAwakening")]
+        [InlineData("FinalFantasyVIIRebirth")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4270,6 +4271,71 @@ namespace GPSaveConverter.Tests
                 Assert.Equal(Outcome.NoTranslation, sim.ToNonXbox(file).Outcome);
             foreach (string path in DuneNonXboxFiles().Where(p => p.StartsWith("prd-i3d-")))
                 Assert.Equal(Outcome.NoTranslation, sim.ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region FINAL FANTASY VII REBIRTH (#396)
+
+        // The tables posted in #396. Game Pass keeps each save as a container named like the Steam file,
+        // with no second name, holding one Data blob. The Steam folder has three numbered saves more than
+        // the Xbox one, and a device file and steam_autocloud.vdf that stay out, as the device file did
+        // for FINAL FANTASY VII REMAKE (#180).
+        private static readonly XboxFile[] FF7RebirthXboxFiles =
+        {
+            new XboxFile("ff7rebirth000", "", "Data"),
+            new XboxFile("ff7rebirth001", "", "Data"),
+            new XboxFile("ff7rebirthcommon", "", "Data"),
+        };
+
+        private static readonly string[] FF7RebirthSteamFiles =
+        {
+            "ff7rebirth000.sav", "ff7rebirth001.sav", "ff7rebirth002.sav", "ff7rebirth003.sav", "ff7rebirth004.sav",
+            "ff7rebirthcommon.sav", "ff7rebirthdevice.sav", "steam_autocloud.vdf"
+        };
+
+        private static TranslationSimulator FinalFantasyVIIRebirth()
+        {
+            return new TranslationSimulator(Profile("FinalFantasyVIIRebirth"), FF7RebirthXboxFiles, FF7RebirthSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("ff7rebirth000", "ff7rebirth000.sav")]
+        [InlineData("ff7rebirth001", "ff7rebirth001.sav")]
+        [InlineData("ff7rebirthcommon", "ff7rebirthcommon.sav")]
+        public void FF7Rebirth_SaveOnBothSides_MapsBothWays(string container, string file)
+        {
+            TranslationSimulator game = FinalFantasyVIIRebirth();
+
+            var toXbox = game.ToXbox(file);
+            var toNonXbox = game.ToNonXbox(new XboxFile(container, "", "Data"));
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(new XboxFile(container, "", "Data").ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(file, toNonXbox.RelativePath);
+        }
+
+        [Theory]
+        [InlineData("ff7rebirth002.sav", "ff7rebirth002")]
+        [InlineData("ff7rebirth004.sav", "ff7rebirth004")]
+        public void FF7Rebirth_SteamOnlySave_NeedsAContainerOfItsOwnName(string file, string container)
+        {
+            // From v.0.4.13 the tool asks whether to create the container.
+            Assert.Equal(Outcome.NoContainer, FinalFantasyVIIRebirth().ToXbox(file).Outcome);
+
+            string problem;
+            string[] names = Profile("FinalFantasyVIIRebirth").Single().NewContainerNames(file, TranslationSimulator.XboxProfileID, out problem);
+            Assert.Equal(new[] { container, "" }, names);
+        }
+
+        [Theory]
+        [InlineData("ff7rebirthdevice.sav")]
+        [InlineData("steam_autocloud.vdf")]
+        public void FF7Rebirth_DeviceFileAndSteamCloudFile_AreLeftAlone(string file)
+        {
+            // Left uncovered, they are listed as left out before a transfer, and no container is offered.
+            Assert.Equal(Outcome.NoTranslation, FinalFantasyVIIRebirth().ToXbox(file).Outcome);
         }
 
         #endregion
