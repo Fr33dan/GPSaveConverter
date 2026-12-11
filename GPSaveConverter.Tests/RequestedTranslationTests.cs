@@ -81,6 +81,7 @@ namespace GPSaveConverter.Tests
         [InlineData("OriAndTheWillOfTheWisps")]
         [InlineData("DuneAwakening")]
         [InlineData("FinalFantasyVIIRebirth")]
+        [InlineData("Dredge")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4336,6 +4337,56 @@ namespace GPSaveConverter.Tests
         {
             // Left uncovered, they are listed as left out before a transfer, and no container is offered.
             Assert.Equal(Outcome.NoTranslation, FinalFantasyVIIRebirth().ToXbox(file).Outcome);
+        }
+
+        #endregion
+
+        #region DREDGE (#398)
+
+        // The tables posted in #398, copying from Game Pass to Epic. One container, DredgeContainer under
+        // both names, holds the save as DredgeSave_post_120_0 and a DredgeSaveMeta beside it. Epic keeps
+        // dredge-save0.bin and a .bak of it. The meta blob and the .bak have nothing on the other side.
+        private static readonly XboxFile[] DredgeXboxFiles =
+        {
+            new XboxFile("DredgeContainer", "DredgeContainer", "DredgeSaveMeta"),
+            new XboxFile("DredgeContainer", "DredgeContainer", "DredgeSave_post_120_0"),
+        };
+
+        private static readonly string[] DredgeEpicFiles =
+        {
+            "dredge-save0.bin", "dredge-save0.bin.bak"
+        };
+
+        private static TranslationSimulator Dredge()
+        {
+            return new TranslationSimulator(Profile("Dredge"), DredgeXboxFiles, DredgeEpicFiles);
+        }
+
+        [Fact]
+        public void Dredge_Save_MapsBothWays()
+        {
+            TranslationSimulator game = Dredge();
+            XboxFile save = new XboxFile("DredgeContainer", "DredgeContainer", "DredgeSave_post_120_0");
+
+            var toNonXbox = game.ToNonXbox(save);
+            var toXbox = game.ToXbox("dredge-save0.bin");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("dredge-save0.bin", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(save.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Dredge_MetaBlob_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, Dredge().ToNonXbox(new XboxFile("DredgeContainer", "DredgeContainer", "DredgeSaveMeta")).Outcome);
+        }
+
+        [Fact]
+        public void Dredge_BackupFile_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, Dredge().ToXbox("dredge-save0.bin.bak").Outcome);
         }
 
         #endregion
