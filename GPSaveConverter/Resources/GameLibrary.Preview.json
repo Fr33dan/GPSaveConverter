@@ -644,6 +644,21 @@
           "NamedRegexGroups": [ "(?<Slot>[0-9]{3}|common)" ]
         }
       ]
+    },
+    {
+      "Name": "DREDGE",
+      "PackageName": "Team17DigitalLimited.ProjectShoal_j5x4vj4y67jhc",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\Black Salt Games\\DREDGE\\eos\\saves\\",
+      "Issues": [ 398 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "dredge-save${Slot}\\.bin",
+          "XboxFileID": "DredgeSave_post_120_${Slot}",
+          "ContainerName1": "DredgeContainer",
+          "ContainerName2": "DredgeContainer",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
+        }
+      ]
     }
   ]
 }
