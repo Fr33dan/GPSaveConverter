@@ -82,6 +82,7 @@ namespace GPSaveConverter.Tests
         [InlineData("DuneAwakening")]
         [InlineData("FinalFantasyVIIRebirth")]
         [InlineData("Dredge")]
+        [InlineData("Brotato")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4387,6 +4388,57 @@ namespace GPSaveConverter.Tests
         public void Dredge_BackupFile_IsLeftAlone()
         {
             Assert.Equal(Outcome.NoTranslation, Dredge().ToXbox("dredge-save0.bin.bak").Outcome);
+        }
+
+        #endregion
+
+        #region Brotato (#402)
+
+        // The tables posted in #402, copying from Game Pass to Steam. Game Pass keeps one blob, named
+        // default under both container names and as the blob ID. Steam keeps save_v3_0.json (progress),
+        // run_v3_0.json (a run in progress), .bak copies of both, settings, a log and Steam's own file.
+        // The blob is taken to be save_v3_0.json; run_v3_0.json is the other candidate.
+        private static readonly XboxFile[] BrotatoXboxFiles =
+        {
+            new XboxFile("default", "default", "default"),
+        };
+
+        private static readonly string[] BrotatoSteamFiles =
+        {
+            "log.txt", "run_v3_0.json", "run_v3_0_01.json.bak", "save_v3_0.json",
+            "save_v3_0_01.json.bak", "save_v3_0_02.json.bak", "save_v3_0_03.json.bak",
+            "save_v3_0_04.json.bak", "save_v3_0_05.json.bak", "settings.json", "steam_autocloud.vdf"
+        };
+
+        private static TranslationSimulator Brotato()
+        {
+            return new TranslationSimulator(Profile("Brotato"), BrotatoXboxFiles, BrotatoSteamFiles);
+        }
+
+        [Fact]
+        public void Brotato_Save_MapsBothWays()
+        {
+            TranslationSimulator game = Brotato();
+            XboxFile save = new XboxFile("default", "default", "default");
+
+            var toNonXbox = game.ToNonXbox(save);
+            var toXbox = game.ToXbox("save_v3_0.json");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("save_v3_0.json", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(save.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("run_v3_0.json")]
+        [InlineData("save_v3_0_01.json.bak")]
+        [InlineData("settings.json")]
+        [InlineData("log.txt")]
+        [InlineData("steam_autocloud.vdf")]
+        public void Brotato_OtherSteamFiles_AreLeftAlone(string file)
+        {
+            Assert.Equal(Outcome.NoTranslation, Brotato().ToXbox(file).Outcome);
         }
 
         #endregion

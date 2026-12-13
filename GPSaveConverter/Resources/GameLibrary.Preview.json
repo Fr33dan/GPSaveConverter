@@ -659,6 +659,22 @@
           "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
         }
       ]
+    },
+    {
+      "Name": "Brotato",
+      "PackageName": "19886SeavenStudio.Brotato_fahzzgrzfd3xc",
+      "BaseNonXboxSaveLocation": "%APPDATA%\\Brotato\\<user-id>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 402 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "save_v3_0\\.json",
+          "XboxFileID": "default",
+          "ContainerName1": "default",
+          "ContainerName2": "default",
+          "NamedRegexGroups": [ ]
+        }
+      ]
     }
   ]
 }
