@@ -1,0 +1,22 @@
+{
+  "Name": "007 First Light",
+  "PackageName": "IOInteractiveAS.1629748E3969B_6h0y724g59e1w",
+  "BaseNonXboxSaveLocation": "<Steam-folder>\\userdata\\<user-id>\\3768760\\",
+  "TargetProfileTypes": [ "Steam" ],
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "remote\\\\${Name}\\\\data\\.save",
+      "XboxFileID": "save",
+      "ContainerName1": "${Name}",
+      "ContainerName2": "${Name}",
+      "NamedRegexGroups": [ "(?<Name>KntProfileSaveFile(?:-BCK-[0-9]+)?|KntSlotSaveFile-[0-9]+|LocalProfile|SystemData)" ]
+    },
+    {
+      "NonXboxFilename": "remote\\\\${Name}\\\\index\\.save",
+      "XboxFileID": "header",
+      "ContainerName1": "${Name}",
+      "ContainerName2": "${Name}",
+      "NamedRegexGroups": [ "(?<Name>KntProfileSaveFile(?:-BCK-[0-9]+)?|KntSlotSaveFile-[0-9]+|LocalProfile|SystemData)" ]
+    }
+  ]
+}
