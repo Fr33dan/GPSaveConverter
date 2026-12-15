@@ -4448,7 +4448,9 @@ namespace GPSaveConverter.Tests
 
         // The tables posted in #408, copying from Game Pass to Steam. Each Xbox container holds a
         // "header" blob and a "save" blob; Steam keeps a folder of the same name under remote\ with
-        // index.save and data.save. The save blob is taken to be data.save and the header index.save.
+        // index.save and data.save. The first try paired save with data.save; the reporter said the game
+        // threw the copied save away, so the pairing is now the other way round: save with index.save
+        // and header with data.save.
         // The slots KntSlotSaveFile-N exist on Xbox only, and so does PC_SystemData, which is left out.
         private static readonly XboxFile[] FirstLightXboxFiles =
         {
@@ -4488,11 +4490,11 @@ namespace GPSaveConverter.Tests
         }
 
         [Theory]
-        [InlineData("KntProfileSaveFile", "save", @"remote\KntProfileSaveFile\data.save")]
-        [InlineData("KntProfileSaveFile", "header", @"remote\KntProfileSaveFile\index.save")]
-        [InlineData("KntProfileSaveFile-BCK-1", "save", @"remote\KntProfileSaveFile-BCK-1\data.save")]
-        [InlineData("LocalProfile", "header", @"remote\LocalProfile\index.save")]
-        [InlineData("SystemData", "save", @"remote\SystemData\data.save")]
+        [InlineData("KntProfileSaveFile", "save", @"remote\KntProfileSaveFile\index.save")]
+        [InlineData("KntProfileSaveFile", "header", @"remote\KntProfileSaveFile\data.save")]
+        [InlineData("KntProfileSaveFile-BCK-1", "save", @"remote\KntProfileSaveFile-BCK-1\index.save")]
+        [InlineData("LocalProfile", "header", @"remote\LocalProfile\data.save")]
+        [InlineData("SystemData", "save", @"remote\SystemData\index.save")]
         public void FirstLight_FilesOnBothSides_MapBothWays(string container, string blob, string steamFile)
         {
             TranslationSimulator game = FirstLight();
@@ -4508,9 +4510,9 @@ namespace GPSaveConverter.Tests
         }
 
         [Theory]
-        [InlineData("KntSlotSaveFile-0", "save", @"remote\KntSlotSaveFile-0\data.save")]
-        [InlineData("KntSlotSaveFile-20", "header", @"remote\KntSlotSaveFile-20\index.save")]
-        [InlineData("KntSlotSaveFile-21", "save", @"remote\KntSlotSaveFile-21\data.save")]
+        [InlineData("KntSlotSaveFile-0", "save", @"remote\KntSlotSaveFile-0\index.save")]
+        [InlineData("KntSlotSaveFile-20", "header", @"remote\KntSlotSaveFile-20\data.save")]
+        [InlineData("KntSlotSaveFile-21", "save", @"remote\KntSlotSaveFile-21\index.save")]
         public void FirstLight_XboxOnlySlots_BecomeNewSteamFiles(string container, string blob, string steamFile)
         {
             var toNonXbox = FirstLight().ToNonXbox(new XboxFile(container, container, blob));
