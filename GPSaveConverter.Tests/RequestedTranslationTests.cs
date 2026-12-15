@@ -83,6 +83,7 @@ namespace GPSaveConverter.Tests
         [InlineData("FinalFantasyVIIRebirth")]
         [InlineData("Dredge")]
         [InlineData("Brotato")]
+        [InlineData("007FirstLight")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4439,6 +4440,97 @@ namespace GPSaveConverter.Tests
         public void Brotato_OtherSteamFiles_AreLeftAlone(string file)
         {
             Assert.Equal(Outcome.NoTranslation, Brotato().ToXbox(file).Outcome);
+        }
+
+        #endregion
+
+        #region 007 First Light (#408)
+
+        // The tables posted in #408, copying from Game Pass to Steam. Each Xbox container holds a
+        // "header" blob and a "save" blob; Steam keeps a folder of the same name under remote\ with
+        // index.save and data.save. The save blob is taken to be data.save and the header index.save.
+        // The slots KntSlotSaveFile-N exist on Xbox only, and so does PC_SystemData, which is left out.
+        private static readonly XboxFile[] FirstLightXboxFiles =
+        {
+            new XboxFile("KntProfileSaveFile", "KntProfileSaveFile", "header"),
+            new XboxFile("KntProfileSaveFile", "KntProfileSaveFile", "save"),
+            new XboxFile("KntProfileSaveFile-BCK-0", "KntProfileSaveFile-BCK-0", "header"),
+            new XboxFile("KntProfileSaveFile-BCK-0", "KntProfileSaveFile-BCK-0", "save"),
+            new XboxFile("KntProfileSaveFile-BCK-1", "KntProfileSaveFile-BCK-1", "header"),
+            new XboxFile("KntProfileSaveFile-BCK-1", "KntProfileSaveFile-BCK-1", "save"),
+            new XboxFile("KntSlotSaveFile-0", "KntSlotSaveFile-0", "header"),
+            new XboxFile("KntSlotSaveFile-0", "KntSlotSaveFile-0", "save"),
+            new XboxFile("KntSlotSaveFile-20", "KntSlotSaveFile-20", "header"),
+            new XboxFile("KntSlotSaveFile-20", "KntSlotSaveFile-20", "save"),
+            new XboxFile("KntSlotSaveFile-21", "KntSlotSaveFile-21", "header"),
+            new XboxFile("KntSlotSaveFile-21", "KntSlotSaveFile-21", "save"),
+            new XboxFile("LocalProfile", "LocalProfile", "header"),
+            new XboxFile("LocalProfile", "LocalProfile", "save"),
+            new XboxFile("PC_SystemData", "PC_SystemData", "header"),
+            new XboxFile("PC_SystemData", "PC_SystemData", "save"),
+            new XboxFile("SystemData", "SystemData", "header"),
+            new XboxFile("SystemData", "SystemData", "save"),
+        };
+
+        private static readonly string[] FirstLightSteamFiles =
+        {
+            "remotecache.vdf",
+            @"remote\KntProfileSaveFile\data.save", @"remote\KntProfileSaveFile\index.save",
+            @"remote\KntProfileSaveFile-BCK-0\data.save", @"remote\KntProfileSaveFile-BCK-0\index.save",
+            @"remote\KntProfileSaveFile-BCK-1\data.save", @"remote\KntProfileSaveFile-BCK-1\index.save",
+            @"remote\LocalProfile\data.save", @"remote\LocalProfile\index.save",
+            @"remote\SystemData\data.save", @"remote\SystemData\index.save",
+        };
+
+        private static TranslationSimulator FirstLight()
+        {
+            return new TranslationSimulator(Profile("007FirstLight"), FirstLightXboxFiles, FirstLightSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("KntProfileSaveFile", "save", @"remote\KntProfileSaveFile\data.save")]
+        [InlineData("KntProfileSaveFile", "header", @"remote\KntProfileSaveFile\index.save")]
+        [InlineData("KntProfileSaveFile-BCK-1", "save", @"remote\KntProfileSaveFile-BCK-1\data.save")]
+        [InlineData("LocalProfile", "header", @"remote\LocalProfile\index.save")]
+        [InlineData("SystemData", "save", @"remote\SystemData\data.save")]
+        public void FirstLight_FilesOnBothSides_MapBothWays(string container, string blob, string steamFile)
+        {
+            TranslationSimulator game = FirstLight();
+            XboxFile xbox = new XboxFile(container, container, blob);
+
+            var toNonXbox = game.ToNonXbox(xbox);
+            var toXbox = game.ToXbox(steamFile);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(steamFile, toNonXbox.PathOnDisk);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(xbox.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("KntSlotSaveFile-0", "save", @"remote\KntSlotSaveFile-0\data.save")]
+        [InlineData("KntSlotSaveFile-20", "header", @"remote\KntSlotSaveFile-20\index.save")]
+        [InlineData("KntSlotSaveFile-21", "save", @"remote\KntSlotSaveFile-21\data.save")]
+        public void FirstLight_XboxOnlySlots_BecomeNewSteamFiles(string container, string blob, string steamFile)
+        {
+            var toNonXbox = FirstLight().ToNonXbox(new XboxFile(container, container, blob));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(steamFile, toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("header")]
+        [InlineData("save")]
+        public void FirstLight_PCSystemData_IsLeftAlone(string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, FirstLight().ToNonXbox(new XboxFile("PC_SystemData", "PC_SystemData", blob)).Outcome);
+        }
+
+        [Fact]
+        public void FirstLight_RemoteCache_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, FirstLight().ToXbox("remotecache.vdf").Outcome);
         }
 
         #endregion
