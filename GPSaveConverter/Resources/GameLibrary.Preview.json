@@ -675,6 +675,52 @@
           "NamedRegexGroups": [ ]
         }
       ]
+    },
+    {
+      "Name": "007 First Light",
+      "PackageName": "IOInteractiveAS.1629748E3969B_6h0y724g59e1w",
+      "BaseNonXboxSaveLocation": "<Steam-folder>\\userdata\\<user-id>\\3768760\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 408 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "remote\\\\${Name}\\\\data\\.save",
+          "XboxFileID": "header",
+          "ContainerName1": "${Name}",
+          "ContainerName2": "${Name}",
+          "NamedRegexGroups": [ "(?<Name>KntProfileSaveFile(?:-BCK-[0-9]+)?|KntSlotSaveFile-[0-9]+|LocalProfile|SystemData)" ]
+        },
+        {
+          "NonXboxFilename": "remote\\\\${Name}\\\\index\\.save",
+          "XboxFileID": "save",
+          "ContainerName1": "${Name}",
+          "ContainerName2": "${Name}",
+          "NamedRegexGroups": [ "(?<Name>KntProfileSaveFile(?:-BCK-[0-9]+)?|KntSlotSaveFile-[0-9]+|LocalProfile|SystemData)" ]
+        }
+      ]
+    },
+    {
+      "Name": "REPLACED",
+      "PackageName": "Thunderful.REPLACED-Game_8j53pwgd019sy",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\SadCatStudios\\Replaced\\saves\\<user-id_SteamID64>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 413 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "player${Player}\\.${Kind}",
+          "XboxFileID": "player${Player}\\.${Kind}",
+          "ContainerName1": "player${Player}",
+          "ContainerName2": "player${Player}\\.backup",
+          "NamedRegexGroups": [ "(?<Player>[0-9]+)", "(?<Kind>save|backup)" ]
+        },
+        {
+          "NonXboxFilename": "player${Player}_backups\\\\${Scene}\\.save",
+          "XboxFileID": "player${Player}_backups_${Scene}\\.save",
+          "ContainerName1": "player${Player}_backups_${Scene}",
+          "ContainerName2": "player${Player}_backups_${Scene}\\.save",
+          "NamedRegexGroups": [ "(?<Player>[0-9]+)", "(?<Scene>Scene_[0-9]+(?:-[0-9]+)*)" ]
+        }
+      ]
     }
   ]
 }

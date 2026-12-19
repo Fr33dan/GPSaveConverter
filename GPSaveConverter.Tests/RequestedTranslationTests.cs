@@ -83,6 +83,7 @@ namespace GPSaveConverter.Tests
         [InlineData("FinalFantasyVIIRebirth")]
         [InlineData("Dredge")]
         [InlineData("Brotato")]
+        [InlineData("007FirstLight")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4439,6 +4440,202 @@ namespace GPSaveConverter.Tests
         public void Brotato_OtherSteamFiles_AreLeftAlone(string file)
         {
             Assert.Equal(Outcome.NoTranslation, Brotato().ToXbox(file).Outcome);
+        }
+
+        #endregion
+
+        #region 007 First Light (#408)
+
+        // The tables posted in #408, copying from Game Pass to Steam. Each Xbox container holds a
+        // "header" blob and a "save" blob; Steam keeps a folder of the same name under remote\ with
+        // index.save and data.save. The first try paired save with data.save; the reporter said the game
+        // threw the copied save away, so the pairing is now the other way round: save with index.save
+        // and header with data.save.
+        // The slots KntSlotSaveFile-N exist on Xbox only, and so does PC_SystemData, which is left out.
+        private static readonly XboxFile[] FirstLightXboxFiles =
+        {
+            new XboxFile("KntProfileSaveFile", "KntProfileSaveFile", "header"),
+            new XboxFile("KntProfileSaveFile", "KntProfileSaveFile", "save"),
+            new XboxFile("KntProfileSaveFile-BCK-0", "KntProfileSaveFile-BCK-0", "header"),
+            new XboxFile("KntProfileSaveFile-BCK-0", "KntProfileSaveFile-BCK-0", "save"),
+            new XboxFile("KntProfileSaveFile-BCK-1", "KntProfileSaveFile-BCK-1", "header"),
+            new XboxFile("KntProfileSaveFile-BCK-1", "KntProfileSaveFile-BCK-1", "save"),
+            new XboxFile("KntSlotSaveFile-0", "KntSlotSaveFile-0", "header"),
+            new XboxFile("KntSlotSaveFile-0", "KntSlotSaveFile-0", "save"),
+            new XboxFile("KntSlotSaveFile-20", "KntSlotSaveFile-20", "header"),
+            new XboxFile("KntSlotSaveFile-20", "KntSlotSaveFile-20", "save"),
+            new XboxFile("KntSlotSaveFile-21", "KntSlotSaveFile-21", "header"),
+            new XboxFile("KntSlotSaveFile-21", "KntSlotSaveFile-21", "save"),
+            new XboxFile("LocalProfile", "LocalProfile", "header"),
+            new XboxFile("LocalProfile", "LocalProfile", "save"),
+            new XboxFile("PC_SystemData", "PC_SystemData", "header"),
+            new XboxFile("PC_SystemData", "PC_SystemData", "save"),
+            new XboxFile("SystemData", "SystemData", "header"),
+            new XboxFile("SystemData", "SystemData", "save"),
+        };
+
+        private static readonly string[] FirstLightSteamFiles =
+        {
+            "remotecache.vdf",
+            @"remote\KntProfileSaveFile\data.save", @"remote\KntProfileSaveFile\index.save",
+            @"remote\KntProfileSaveFile-BCK-0\data.save", @"remote\KntProfileSaveFile-BCK-0\index.save",
+            @"remote\KntProfileSaveFile-BCK-1\data.save", @"remote\KntProfileSaveFile-BCK-1\index.save",
+            @"remote\LocalProfile\data.save", @"remote\LocalProfile\index.save",
+            @"remote\SystemData\data.save", @"remote\SystemData\index.save",
+        };
+
+        private static TranslationSimulator FirstLight()
+        {
+            return new TranslationSimulator(Profile("007FirstLight"), FirstLightXboxFiles, FirstLightSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("KntProfileSaveFile", "save", @"remote\KntProfileSaveFile\index.save")]
+        [InlineData("KntProfileSaveFile", "header", @"remote\KntProfileSaveFile\data.save")]
+        [InlineData("KntProfileSaveFile-BCK-1", "save", @"remote\KntProfileSaveFile-BCK-1\index.save")]
+        [InlineData("LocalProfile", "header", @"remote\LocalProfile\data.save")]
+        [InlineData("SystemData", "save", @"remote\SystemData\index.save")]
+        public void FirstLight_FilesOnBothSides_MapBothWays(string container, string blob, string steamFile)
+        {
+            TranslationSimulator game = FirstLight();
+            XboxFile xbox = new XboxFile(container, container, blob);
+
+            var toNonXbox = game.ToNonXbox(xbox);
+            var toXbox = game.ToXbox(steamFile);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(steamFile, toNonXbox.PathOnDisk);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(xbox.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("KntSlotSaveFile-0", "save", @"remote\KntSlotSaveFile-0\index.save")]
+        [InlineData("KntSlotSaveFile-20", "header", @"remote\KntSlotSaveFile-20\data.save")]
+        [InlineData("KntSlotSaveFile-21", "save", @"remote\KntSlotSaveFile-21\index.save")]
+        public void FirstLight_XboxOnlySlots_BecomeNewSteamFiles(string container, string blob, string steamFile)
+        {
+            var toNonXbox = FirstLight().ToNonXbox(new XboxFile(container, container, blob));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(steamFile, toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("header")]
+        [InlineData("save")]
+        public void FirstLight_PCSystemData_IsLeftAlone(string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, FirstLight().ToNonXbox(new XboxFile("PC_SystemData", "PC_SystemData", blob)).Outcome);
+        }
+
+        [Fact]
+        public void FirstLight_RemoteCache_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, FirstLight().ToXbox("remotecache.vdf").Outcome);
+        }
+
+        #endregion
+
+        #region REPLACED (#413)
+
+        // The tables posted in #413 from v.0.4.17, copying from Game Pass to Steam. The container player1
+        // holds player1.save and player1.backup, the names of the two Steam files. Each scene checkpoint
+        // is a container player1_backups_<scene> holding one blob of that name with .save after it, and
+        // Steam keeps it as player1_backups\<scene>.save. achievements.json and settings.json have no
+        // Steam file in the posted table and are left out. Steam keeps the saves in a folder named
+        // with the account's SteamID64, which the save location gives as <user-id_SteamID64>.
+        private static readonly XboxFile[] ReplacedXboxFiles = new[]
+        {
+            new XboxFile("achievements", "achievements.json", "achievements.json"),
+            new XboxFile("player1", "player1.backup", "player1.backup"),
+            new XboxFile("player1", "player1.backup", "player1.save"),
+        }.Concat(new[] { "1-2-5", "1-2-6", "1-2-7", "1-3-1", "1-3-2", "1-3-3", "1-3-4", "1-3-5", "1-3-6-1", "1-3-6-2", "1-3-7" }
+            .Select(scene => ReplacedCheckpoint("Scene_" + scene)))
+         .Concat(new[] { new XboxFile("settings", "settings.json", "settings.json") }).ToArray();
+
+        private static XboxFile ReplacedCheckpoint(string scene)
+        {
+            string name = "player1_backups_" + scene;
+            return new XboxFile(name, name + ".save", name + ".save");
+        }
+
+        // The non-Xbox table as posted, with the SteamID64 folder taken off: the entry's save location
+        // ends in that folder.
+        private static readonly string[] ReplacedSteamFiles =
+        {
+            "player1.backup",
+            "player1.save",
+            @"player1_backups\Scene_0-1-2.save",
+        };
+
+        private static TranslationSimulator Replaced()
+        {
+            return new TranslationSimulator(Profile("Replaced"), ReplacedXboxFiles, ReplacedSteamFiles);
+        }
+
+        [Fact]
+        public void Replaced_PostedTable_HasFifteenXboxFiles()
+        {
+            Assert.Equal(15, ReplacedXboxFiles.Length);
+        }
+
+        [Theory]
+        [InlineData("player1.save")]
+        [InlineData("player1.backup")]
+        public void Replaced_MainSave_MapsBothWays(string file)
+        {
+            TranslationSimulator game = Replaced();
+            XboxFile xbox = new XboxFile("player1", "player1.backup", file);
+
+            var toNonXbox = game.ToNonXbox(xbox);
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(file, toNonXbox.PathOnDisk);
+
+            var toXbox = game.ToXbox(file);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(xbox.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("Scene_1-2-5")]
+        [InlineData("Scene_1-3-6-1")]
+        [InlineData("Scene_1-3-7")]
+        public void Replaced_XboxCheckpoints_BecomeNewSteamFiles(string scene)
+        {
+            var toNonXbox = Replaced().ToNonXbox(ReplacedCheckpoint(scene));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(@"player1_backups\" + scene + ".save", toNonXbox.PathOnDisk);
+        }
+
+        [Fact]
+        public void Replaced_SteamCheckpoint_NeedsANewXboxContainer()
+        {
+            Assert.Equal(Outcome.NoContainer, Replaced().ToXbox(@"player1_backups\Scene_0-1-2.save").Outcome);
+
+            string problem;
+            string[] names = Profile("Replaced")[1].NewContainerNames(@"player1_backups\Scene_0-1-2.save", TranslationSimulator.XboxProfileID, out problem);
+            Assert.Null(problem);
+            Assert.Equal(new[] { "player1_backups_Scene_0-1-2", "player1_backups_Scene_0-1-2.save" }, names);
+        }
+
+        [Fact]
+        public void Replaced_SteamCheckpointOnBothSides_ReplacesTheBlob()
+        {
+            var simulator = new TranslationSimulator(Profile("Replaced"), ReplacedXboxFiles, ReplacedSteamFiles.Concat(new[] { @"player1_backups\Scene_1-2-5.save" }).ToArray());
+
+            var toXbox = simulator.ToXbox(@"player1_backups\Scene_1-2-5.save");
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(ReplacedCheckpoint("Scene_1-2-5").ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("achievements", "achievements.json", "achievements.json")]
+        [InlineData("settings", "settings.json", "settings.json")]
+        public void Replaced_AchievementsAndSettings_AreLeftAlone(string container1, string container2, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, Replaced().ToNonXbox(new XboxFile(container1, container2, blob)).Outcome);
         }
 
         #endregion
