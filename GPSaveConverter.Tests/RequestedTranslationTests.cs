@@ -4645,8 +4645,10 @@ namespace GPSaveConverter.Tests
 
         // The tables posted in #415 from v.0.4.17, copying from Game Pass to Steam. The Xbox container
         // SaveSlots holds three blobs per slot, slotNNNN__Dat, __Env and __Img, and Steam keeps each as
-        // SaveSlots\slotNNNN__<part>.dat in a folder named with the account's SteamID64. The translation
-        // covers the slots only. PlayerProfile, with its GameSettings blobs, is left out as settings.
+        // SaveSlots\slotNNNN__<part>.dat in a folder named with the account's SteamID64. The first
+        // version covered the slots only and left PlayerProfile out as settings; the reporter said the
+        // game then looped back to its logos when loading the copied save, so PlayerProfile's
+        // GameSettings blobs now go to PlayerProfile\GameSettings__<part>.dat as well.
         private static readonly XboxFile[] SouthOfMidnightXboxFiles = new[]
         {
             new XboxFile("PlayerProfile", "PlayerProfile", "GameSettings__Dat"),
@@ -4711,11 +4713,19 @@ namespace GPSaveConverter.Tests
         [InlineData("GameSettings__Dat")]
         [InlineData("GameSettings__Env")]
         [InlineData("GameSettings__Img")]
-        public void SouthOfMidnight_Settings_AreLeftAlone(string blob)
+        public void SouthOfMidnight_PlayerProfile_MapsBothWays(string blob)
         {
             TranslationSimulator game = SouthOfMidnight();
-            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("PlayerProfile", "PlayerProfile", blob)).Outcome);
-            Assert.Equal(Outcome.NoTranslation, game.ToXbox(@"PlayerProfile\" + blob + ".dat").Outcome);
+            XboxFile xbox = new XboxFile("PlayerProfile", "PlayerProfile", blob);
+            string steam = @"PlayerProfile\" + blob + ".dat";
+
+            var toNonXbox = game.ToNonXbox(xbox);
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(steam, toNonXbox.PathOnDisk);
+
+            var toXbox = game.ToXbox(steam);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(xbox.ToString(), toXbox.XboxFile.ToString());
         }
 
         [Fact]

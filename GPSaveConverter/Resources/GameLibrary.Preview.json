@@ -735,6 +735,13 @@
           "ContainerName1": "SaveSlots",
           "ContainerName2": "SaveSlots",
           "NamedRegexGroups": [ "(?<Slot>slot[0-9]+)", "(?<Part>Dat|Env|Img)" ]
+        },
+        {
+          "NonXboxFilename": "PlayerProfile\\\\GameSettings__${Part}\\.dat",
+          "XboxFileID": "GameSettings__${Part}",
+          "ContainerName1": "PlayerProfile",
+          "ContainerName2": "PlayerProfile",
+          "NamedRegexGroups": [ "(?<Part>Dat|Env|Img)" ]
         }
       ]
     }
