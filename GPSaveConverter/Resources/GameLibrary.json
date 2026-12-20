@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2026-12-18",
+  "Version": "2026-12-20",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -667,6 +667,20 @@
           "ContainerName1": "userdatastorage/SOLO/FogOfWar",
           "ContainerName2": "",
           "NamedRegexGroups": [ "(?<FileName>[\\w\\-. ]+)" ]
+        }
+      ]
+    },
+    {
+      "Name": "Hellblade: Senua's Sacrifice",
+      "PackageName": "NinjaTheoryLtd.HellbladeSenuasSacrifice_nkbnxvch6z38g",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\HellbladeGame\\Saved\\SaveGames\\",
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${BaseName}.sav",
+          "XboxFileID": "${BaseName}",
+          "ContainerName1": "UE4DefaultSaveGameContainer",
+          "ContainerName2": "UE4DefaultSaveGameContainer",
+          "NamedRegexGroups": [ "(?<BaseName>HellbladeExtSaveData|HellbladeSave_0)" ]
         }
       ]
     }
