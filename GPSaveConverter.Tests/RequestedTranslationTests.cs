@@ -84,6 +84,7 @@ namespace GPSaveConverter.Tests
         [InlineData("Dredge")]
         [InlineData("Brotato")]
         [InlineData("007FirstLight")]
+        [InlineData("SouthOfMidnight")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4636,6 +4637,91 @@ namespace GPSaveConverter.Tests
         public void Replaced_AchievementsAndSettings_AreLeftAlone(string container1, string container2, string blob)
         {
             Assert.Equal(Outcome.NoTranslation, Replaced().ToNonXbox(new XboxFile(container1, container2, blob)).Outcome);
+        }
+
+        #endregion
+
+        #region South of Midnight (#415)
+
+        // The tables posted in #415 from v.0.4.17, copying from Game Pass to Steam. The Xbox container
+        // SaveSlots holds three blobs per slot, slotNNNN__Dat, __Env and __Img, and Steam keeps each as
+        // SaveSlots\slotNNNN__<part>.dat in a folder named with the account's SteamID64. The translation
+        // covers the slots only. PlayerProfile, with its GameSettings blobs, is left out as settings.
+        private static readonly XboxFile[] SouthOfMidnightXboxFiles = new[]
+        {
+            new XboxFile("PlayerProfile", "PlayerProfile", "GameSettings__Dat"),
+            new XboxFile("PlayerProfile", "PlayerProfile", "GameSettings__Env"),
+            new XboxFile("PlayerProfile", "PlayerProfile", "GameSettings__Img"),
+            new XboxFile("SaveSlots", "SaveSlots", "slot0000__Dat"),
+            new XboxFile("SaveSlots", "SaveSlots", "slot0000__Env"),
+            new XboxFile("SaveSlots", "SaveSlots", "slot0000__Img"),
+            new XboxFile("SaveSlots", "SaveSlots", "slot0001__Dat"),
+            new XboxFile("SaveSlots", "SaveSlots", "slot0001__Env"),
+            new XboxFile("SaveSlots", "SaveSlots", "slot0001__Img"),
+        };
+
+        private static readonly string[] SouthOfMidnightSteamFiles =
+        {
+            "steam_autocloud.vdf",
+            @"PlayerProfile\GameSettings__Dat.dat",
+            @"PlayerProfile\GameSettings__Env.dat",
+            @"PlayerProfile\GameSettings__Img.dat",
+            @"SaveSlots\slot0000__Dat.dat",
+            @"SaveSlots\slot0000__Env.dat",
+            @"SaveSlots\slot0000__Img.dat",
+        };
+
+        private static TranslationSimulator SouthOfMidnight()
+        {
+            return new TranslationSimulator(Profile("SouthOfMidnight"), SouthOfMidnightXboxFiles, SouthOfMidnightSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("Dat")]
+        [InlineData("Env")]
+        [InlineData("Img")]
+        public void SouthOfMidnight_SlotOnBothSides_MapsBothWays(string part)
+        {
+            TranslationSimulator game = SouthOfMidnight();
+            XboxFile xbox = new XboxFile("SaveSlots", "SaveSlots", "slot0000__" + part);
+            string steam = @"SaveSlots\slot0000__" + part + ".dat";
+
+            var toNonXbox = game.ToNonXbox(xbox);
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(steam, toNonXbox.PathOnDisk);
+
+            var toXbox = game.ToXbox(steam);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(xbox.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("Dat")]
+        [InlineData("Env")]
+        [InlineData("Img")]
+        public void SouthOfMidnight_XboxOnlySlot_BecomesNewSteamFiles(string part)
+        {
+            var toNonXbox = SouthOfMidnight().ToNonXbox(new XboxFile("SaveSlots", "SaveSlots", "slot0001__" + part));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(@"SaveSlots\slot0001__" + part + ".dat", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("GameSettings__Dat")]
+        [InlineData("GameSettings__Env")]
+        [InlineData("GameSettings__Img")]
+        public void SouthOfMidnight_Settings_AreLeftAlone(string blob)
+        {
+            TranslationSimulator game = SouthOfMidnight();
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("PlayerProfile", "PlayerProfile", blob)).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToXbox(@"PlayerProfile\" + blob + ".dat").Outcome);
+        }
+
+        [Fact]
+        public void SouthOfMidnight_SteamCloudFile_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, SouthOfMidnight().ToXbox("steam_autocloud.vdf").Outcome);
         }
 
         #endregion

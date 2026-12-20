@@ -721,6 +721,22 @@
           "NamedRegexGroups": [ "(?<Player>[0-9]+)", "(?<Scene>Scene_[0-9]+(?:-[0-9]+)*)" ]
         }
       ]
+    },
+    {
+      "Name": "South of Midnight",
+      "PackageName": "Microsoft.XGSMidnight_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\SouthOfMidnight\\Saved\\SaveSystem\\<user-id_SteamID64>\\",
+      "TargetProfileTypes": [ "Steam" ],
+      "Issues": [ 415 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "SaveSlots\\\\${Slot}__${Part}\\.dat",
+          "XboxFileID": "${Slot}__${Part}",
+          "ContainerName1": "SaveSlots",
+          "ContainerName2": "SaveSlots",
+          "NamedRegexGroups": [ "(?<Slot>slot[0-9]+)", "(?<Part>Dat|Env|Img)" ]
+        }
+      ]
     }
   ]
 }
