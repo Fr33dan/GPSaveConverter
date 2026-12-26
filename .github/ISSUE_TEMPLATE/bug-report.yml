@@ -7,6 +7,8 @@ body:
         If the tool showed an error window, press **Copy Details** in it and paste the text below. It names the version, the Windows build and the selected game.
 
         If a game needs a file translation, use **Request a translation** instead.
+
+        **Nobody from this project will ever ask you to run a command or download a program.** Bots answer new issues within seconds with a "fix" to paste into PowerShell. It installs malware. Do not run it; replies from this project come from Fr33dan.
   - type: textarea
     id: what
     attributes:

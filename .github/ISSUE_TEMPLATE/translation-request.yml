@@ -10,6 +10,8 @@ body:
         Older versions do not have that menu item. Select the game in the tool, choose **File ▸ Copy Save File Table(s)**, and paste the result into **Save file tables** below.
 
         Check the [Game Compatibility](https://github.com/Fr33dan/GPSaveConverter/wiki/Game-Compatibility) list first. Some games' saves do not carry over, whatever the translation.
+
+        **Nobody from this project will ever ask you to run a command or download a program.** Bots answer new issues within seconds with a "fix" to paste into PowerShell. It installs malware. Do not run it; replies from this project come from Fr33dan.
   - type: input
     id: game
     attributes:
