@@ -1,0 +1,15 @@
+{
+  "Name": "DEATHLOOP",
+  "PackageName": "BethesdaSoftworks.ProjectPrism_3275kfvn8vcwc",
+  "BaseNonXboxSaveLocation": "%USERPROFILE%\\Saved Games\\Arkane Studios\\Deathloop\\base\\savegame\\<user-id>\\",
+  "TargetProfileTypes": [ "Steam" ],
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "${Slot}\\\\${File}",
+      "XboxFileID": "${File}",
+      "ContainerName1": "${Slot}",
+      "ContainerName2": ".*",
+      "NamedRegexGroups": [ "(?<Slot>SLOT[0-9]+)", "(?<File>save\\.dloop|title\\.data)" ]
+    }
+  ]
+}
