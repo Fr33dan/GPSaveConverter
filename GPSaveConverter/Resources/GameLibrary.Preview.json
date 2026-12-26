@@ -731,22 +731,6 @@
       ]
     },
     {
-      "Name": "DEATHLOOP",
-      "PackageName": "BethesdaSoftworks.ProjectPrism_3275kfvn8vcwc",
-      "BaseNonXboxSaveLocation": "%USERPROFILE%\\Saved Games\\Arkane Studios\\Deathloop\\base\\savegame\\<user-id>\\",
-      "TargetProfileTypes": [ "Steam" ],
-      "Issues": [ 422 ],
-      "FileTranslations": [
-        {
-          "NonXboxFilename": "${Slot}\\\\${File}",
-          "XboxFileID": "${File}",
-          "ContainerName1": "${Slot}",
-          "ContainerName2": ".*",
-          "NamedRegexGroups": [ "(?<Slot>SLOT[0-9]+)", "(?<File>save\\.dloop|title\\.data)" ]
-        }
-      ]
-    },
-    {
       "Name": "Sengoku Dynasty",
       "PackageName": "ToplitzProductionsGmbH.SengokuDynasty_xk3erba5yp89y",
       "Issues": [ 423 ],
