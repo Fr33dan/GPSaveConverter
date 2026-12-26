@@ -87,6 +87,7 @@ namespace GPSaveConverter.Tests
         [InlineData("SouthOfMidnight")]
         [InlineData("Deathloop")]
         [InlineData("SengokuDynasty")]
+        [InlineData("TwoPointHospital")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4856,6 +4857,83 @@ namespace GPSaveConverter.Tests
         public void SengokuDynasty_OtherContainers_AreLeftAlone(string container)
         {
             Assert.Equal(Outcome.NoTranslation, SengokuDynasty().ToNonXbox(new XboxFile(container, container, "Data")).Outcome);
+        }
+
+        #endregion
+
+        #region Two Point Hospital (#430)
+
+        private static readonly string[] TwoPointHospitalXboxIDs =
+        {
+            "Saves\\Slot1\\901.sav", "Saves\\Slot1\\901.sav.2.bak", "Saves\\Slot1\\902.sav", "Saves\\Slot1\\902.sav.2.bak",
+            "Saves\\Slot1\\903.sav", "Saves\\Slot1\\903.sav.2.bak", "Saves\\Slot1\\904.sav", "Saves\\Slot1\\904.sav.2.bak",
+            "Saves\\Slot1\\916.sav", "Saves\\Slot1\\916.sav.2.bak", "Saves\\Slot1\\career.csav", "Saves\\Slot1\\career.csav.2.bak",
+            "preferences.json", "user_profile.sav",
+        };
+
+        private static readonly string[] TwoPointHospitalEpicFiles =
+        {
+            "preferences.json", "user_profile.sav", "EOSCache\\eos_cache.tsav",
+            "Saves\\Slot1\\career.csav", "Saves\\Slot1\\career.csav.2.bak", "Saves\\Slot1\\career.csav.3.bak",
+        };
+
+        private static TranslationSimulator TwoPointHospital()
+        {
+            var xboxFiles = TwoPointHospitalXboxIDs.Select(id => new XboxFile("TPHCONTAINER", "TPHCONTAINER", id)).ToArray();
+            return new TranslationSimulator(Profile("TwoPointHospital"), xboxFiles, TwoPointHospitalEpicFiles);
+        }
+
+        [Theory]
+        [InlineData("Saves\\Slot1\\career.csav")]
+        [InlineData("Saves\\Slot1\\career.csav.2.bak")]
+        public void TwoPointHospital_SaveOnBothSides_MapsBothWays(string path)
+        {
+            TranslationSimulator game = TwoPointHospital();
+
+            var toNonXbox = game.ToNonXbox(new XboxFile("TPHCONTAINER", "TPHCONTAINER", path));
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.RelativePath);
+
+            var toXbox = game.ToXbox(path);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(path, toXbox.XboxFile.FileID);
+        }
+
+        [Theory]
+        [InlineData("Saves\\Slot1\\901.sav")]
+        [InlineData("Saves\\Slot1\\916.sav.2.bak")]
+        public void TwoPointHospital_XboxOnlySave_IsCreatedInTheSlotFolder(string path)
+        {
+            var result = TwoPointHospital().ToNonXbox(new XboxFile("TPHCONTAINER", "TPHCONTAINER", path));
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal(path, result.PathOnDisk);
+        }
+
+        [Fact]
+        public void TwoPointHospital_EpicOnlyBackup_IsAddedToTheContainer()
+        {
+            var result = TwoPointHospital().ToXbox("Saves\\Slot1\\career.csav.3.bak");
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal("Saves\\Slot1\\career.csav.3.bak", result.NewFileID);
+        }
+
+        [Theory]
+        [InlineData("preferences.json")]
+        [InlineData("user_profile.sav")]
+        public void TwoPointHospital_SettingsAndProfile_AreLeftAlone(string file)
+        {
+            TranslationSimulator game = TwoPointHospital();
+
+            Assert.Equal(Outcome.NoTranslation, game.ToNonXbox(new XboxFile("TPHCONTAINER", "TPHCONTAINER", file)).Outcome);
+            Assert.Equal(Outcome.NoTranslation, game.ToXbox(file).Outcome);
+        }
+
+        [Fact]
+        public void TwoPointHospital_EpicCache_IsNotSentToXbox()
+        {
+            Assert.Equal(Outcome.NoTranslation, TwoPointHospital().ToXbox("EOSCache\\eos_cache.tsav").Outcome);
         }
 
         #endregion

@@ -1,0 +1,13 @@
+{
+  "Name": "Two Point Hospital",
+  "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "${SaveFile}",
+      "XboxFileID": "${SaveFile}",
+      "ContainerName1": "TPHCONTAINER",
+      "ContainerName2": "TPHCONTAINER",
+      "NamedRegexGroups": [ "(?<SaveFile>Saves\\\\Slot[0-9]+\\\\[^\\\\]+)" ]
+    }
+  ]
+}
