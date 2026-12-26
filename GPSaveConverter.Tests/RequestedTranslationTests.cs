@@ -88,6 +88,7 @@ namespace GPSaveConverter.Tests
         [InlineData("Deathloop")]
         [InlineData("SengokuDynasty")]
         [InlineData("TwoPointHospital")]
+        [InlineData("PowerRangersBattleForTheGrid")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4934,6 +4935,45 @@ namespace GPSaveConverter.Tests
         public void TwoPointHospital_EpicCache_IsNotSentToXbox()
         {
             Assert.Equal(Outcome.NoTranslation, TwoPointHospital().ToXbox("EOSCache\\eos_cache.tsav").Outcome);
+        }
+
+        #endregion
+
+        #region Power Rangers: Battle for the Grid (#432)
+
+        // As posted: one Xbox container USER holding one blob USER, and All.sav in the Steam save folder.
+        private static TranslationSimulator PowerRangersBattleForTheGrid(params string[] steamFiles)
+        {
+            return new TranslationSimulator(Profile("PowerRangersBattleForTheGrid"), new[] { new XboxFile("USER", "", "USER") }, steamFiles);
+        }
+
+        [Fact]
+        public void PowerRangersBattleForTheGrid_Save_MapsBothWays()
+        {
+            TranslationSimulator game = PowerRangersBattleForTheGrid("All.sav");
+
+            var toNonXbox = game.ToNonXbox(new XboxFile("USER", "", "USER"));
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("All.sav", toNonXbox.RelativePath);
+
+            var toXbox = game.ToXbox("All.sav");
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal("USER", toXbox.XboxFile.FileID);
+        }
+
+        [Fact]
+        public void PowerRangersBattleForTheGrid_NoSteamSaveYet_IsCreated()
+        {
+            var result = PowerRangersBattleForTheGrid().ToNonXbox(new XboxFile("USER", "", "USER"));
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal("All.sav", result.PathOnDisk);
+        }
+
+        [Fact]
+        public void PowerRangersBattleForTheGrid_DotIsNotAWildcard()
+        {
+            Assert.Equal(Outcome.NoTranslation, PowerRangersBattleForTheGrid("Allxsav").ToXbox("Allxsav").Outcome);
         }
 
         #endregion

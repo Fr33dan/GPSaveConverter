@@ -1,0 +1,13 @@
+{
+  "Name": "Power Rangers: Battle for the Grid",
+  "PackageName": "nWay.PowerRangersBattlefortheGrid_p9e4qmq568j3m",
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "All\\.sav",
+      "XboxFileID": "USER",
+      "ContainerName1": "USER",
+      "ContainerName2": "",
+      "NamedRegexGroups": [ ]
+    }
+  ]
+}
