@@ -88,6 +88,7 @@ namespace GPSaveConverter.Tests
         [InlineData("Deathloop")]
         [InlineData("SengokuDynasty")]
         [InlineData("TwoPointHospital")]
+        [InlineData("PowerRangersBattleForTheGrid")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4934,6 +4935,47 @@ namespace GPSaveConverter.Tests
         public void TwoPointHospital_EpicCache_IsNotSentToXbox()
         {
             Assert.Equal(Outcome.NoTranslation, TwoPointHospital().ToXbox("EOSCache\\eos_cache.tsav").Outcome);
+        }
+
+        #endregion
+
+        #region Power Rangers: Battle for the Grid (#432)
+
+        // The tables posted in #432 from v.0.4.17, copying from Game Pass to Steam. The Xbox save is one
+        // container, USER, holding one blob, USER. The Steam save folder holds one file, All.sav.
+        private static readonly XboxFile[] PowerRangersXboxFiles =
+        {
+            new XboxFile("USER", "", "USER"),
+        };
+
+        private static readonly string[] PowerRangersSteamFiles =
+        {
+            "All.sav",
+        };
+
+        private static TranslationSimulator PowerRangers()
+        {
+            return new TranslationSimulator(Profile("PowerRangersBattleForTheGrid"), PowerRangersXboxFiles, PowerRangersSteamFiles);
+        }
+
+        [Fact]
+        public void PowerRangers_Save_MapsBothWays()
+        {
+            TranslationSimulator game = PowerRangers();
+
+            var toNonXbox = game.ToNonXbox(PowerRangersXboxFiles[0]);
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("All.sav", toNonXbox.RelativePath);
+
+            var toXbox = game.ToXbox("All.sav");
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(PowerRangersXboxFiles[0].ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void PowerRangers_OtherSteamFile_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, PowerRangers().ToXbox("AllXsav").Outcome);
         }
 
         #endregion

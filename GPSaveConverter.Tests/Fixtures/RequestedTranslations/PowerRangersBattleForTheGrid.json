@@ -1,0 +1,15 @@
+{
+  "Name": "Power Rangers: Battle for the Grid",
+  "PackageName": "nWay.PowerRangersBattlefortheGrid_p9e4qmq568j3m",
+  "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\nWay Inc\\Power Rangers - Battle for The Grid\\SaveData\\<user-id>\\",
+  "TargetProfileTypes": [ "Steam" ],
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "All\\.sav",
+      "XboxFileID": "USER",
+      "ContainerName1": "USER",
+      "ContainerName2": "",
+      "NamedRegexGroups": [ ]
+    }
+  ]
+}
