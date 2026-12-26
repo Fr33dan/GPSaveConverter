@@ -85,6 +85,8 @@ namespace GPSaveConverter.Tests
         [InlineData("Brotato")]
         [InlineData("007FirstLight")]
         [InlineData("SouthOfMidnight")]
+        [InlineData("Deathloop")]
+        [InlineData("SengokuDynasty")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -4732,6 +4734,128 @@ namespace GPSaveConverter.Tests
         public void SouthOfMidnight_SteamCloudFile_IsLeftAlone()
         {
             Assert.Equal(Outcome.NoTranslation, SouthOfMidnight().ToXbox("steam_autocloud.vdf").Outcome);
+        }
+
+        #endregion
+
+        #region DEATHLOOP (#422)
+
+        // The tables posted in #422 from v.0.4.17, copying from Game Pass to the Epic Games Store. The
+        // Xbox container SLOT01 holds save.dloop and title.data, and its second name is in the player's
+        // language ("Progressi campagna" here), so the second name is left open. Epic keeps the same two
+        // files under <account ID>\SLOT01\, and the account folder is the profile the user picks.
+        private static readonly XboxFile[] DeathloopXboxFiles =
+        {
+            new XboxFile("SLOT01", "Progressi campagna", "save.dloop"),
+            new XboxFile("SLOT01", "Progressi campagna", "title.data"),
+        };
+
+        private static readonly string[] DeathloopEpicFiles =
+        {
+            @"SLOT01\save.dloop",
+            @"SLOT01\title.data",
+        };
+
+        private static TranslationSimulator Deathloop()
+        {
+            return new TranslationSimulator(Profile("Deathloop"), DeathloopXboxFiles, DeathloopEpicFiles);
+        }
+
+        [Theory]
+        [InlineData("save.dloop")]
+        [InlineData("title.data")]
+        public void Deathloop_SlotFiles_MapBothWays(string file)
+        {
+            TranslationSimulator game = Deathloop();
+            XboxFile xbox = new XboxFile("SLOT01", "Progressi campagna", file);
+            string epic = @"SLOT01\" + file;
+
+            var toNonXbox = game.ToNonXbox(xbox);
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(epic, toNonXbox.PathOnDisk);
+
+            var toXbox = game.ToXbox(epic);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(xbox.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Deathloop_SlotOnXboxOnly_BecomesANewFolder()
+        {
+            var toNonXbox = Deathloop().ToNonXbox(new XboxFile("SLOT02", "Campaign Progress", "save.dloop"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(@"SLOT02\save.dloop", toNonXbox.PathOnDisk);
+        }
+
+        #endregion
+
+        #region Sengoku Dynasty (#423)
+
+        // The tables posted in #423 from v.0.4.17, copying from Steam to Game Pass. Each Xbox container
+        // holds one blob, Data. The player save is PlayerSave_S<n>-D<n>-T<n>-UTC<yyyy_MM_dd-HH_mm_ss>.sav
+        // on Steam and the container PlayerSS<n>D<n>T<n>U<yyMMddHHmmss> on Xbox. The other containers
+        // (AutoSaveXSX, SaveGameMetaData, settings, tutorial) have no Steam file in the paste, so the
+        // translation leaves them alone.
+        private static readonly XboxFile[] SengokuDynastyXboxFiles =
+        {
+            new XboxFile("AutoSaveXSX", "AutoSaveXSX", "Data"),
+            new XboxFile("PlayerSS0D0T1184U261225223625", "PlayerSS0D0T1184U261225223625", "Data"),
+            new XboxFile("SaveGameMetaData", "SaveGameMetaData", "Data"),
+            new XboxFile("SettingsSave", "SettingsSave", "Data"),
+            new XboxFile("TutorialSave", "TutorialSave", "Data"),
+            new XboxFile("VideoGameSettings", "VideoGameSettings", "Data"),
+        };
+
+        private static readonly string[] SengokuDynastySteamFiles =
+        {
+            "PlayerSave_S0-D0-T73-UTC2026_10_09-17_52_22.sav",
+        };
+
+        private static TranslationSimulator SengokuDynasty()
+        {
+            return new TranslationSimulator(Profile("SengokuDynasty"), SengokuDynastyXboxFiles, SengokuDynastySteamFiles);
+        }
+
+        [Fact]
+        public void SengokuDynasty_SteamSave_NeedsANewContainer()
+        {
+            var toXbox = SengokuDynasty().ToXbox("PlayerSave_S0-D0-T73-UTC2026_10_09-17_52_22.sav");
+
+            Assert.Equal(Outcome.NoContainer, toXbox.Outcome);
+        }
+
+        [Fact]
+        public void SengokuDynasty_SteamSave_NamesItsContainer()
+        {
+            FileTranslation t = Profile("SengokuDynasty")[0];
+            var named = new List<XboxFile> { new XboxFile("PlayerSS0D0T73U261009175222", "PlayerSS0D0T73U261009175222", "Data") };
+            var game = new TranslationSimulator(new[] { t }, named, SengokuDynastySteamFiles);
+
+            var toXbox = game.ToXbox("PlayerSave_S0-D0-T73-UTC2026_10_09-17_52_22.sav");
+
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(named[0].ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void SengokuDynasty_XboxSave_BecomesASteamFile()
+        {
+            var toNonXbox = SengokuDynasty().ToNonXbox(new XboxFile("PlayerSS0D0T1184U261225223625", "PlayerSS0D0T1184U261225223625", "Data"));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal("PlayerSave_S0-D0-T1184-UTC2026_12_25-22_36_25.sav", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("AutoSaveXSX")]
+        [InlineData("SaveGameMetaData")]
+        [InlineData("SettingsSave")]
+        [InlineData("TutorialSave")]
+        [InlineData("VideoGameSettings")]
+        public void SengokuDynasty_OtherContainers_AreLeftAlone(string container)
+        {
+            Assert.Equal(Outcome.NoTranslation, SengokuDynasty().ToNonXbox(new XboxFile(container, container, "Data")).Outcome);
         }
 
         #endregion
