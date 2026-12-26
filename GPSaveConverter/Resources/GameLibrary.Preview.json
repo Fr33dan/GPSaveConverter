@@ -743,6 +743,20 @@
           "NamedRegexGroups": [ "(?<S>[0-9]+)", "(?<D>[0-9]+)", "(?<T>[0-9]+)", "(?<Year>[0-9]{2})", "(?<Month>[0-9]{2})", "(?<Day>[0-9]{2})", "(?<Hour>[0-9]{2})", "(?<Minute>[0-9]{2})", "(?<Second>[0-9]{2})" ]
         }
       ]
+    },
+    {
+      "Name": "Two Point Hospital",
+      "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
+      "Issues": [ 430 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${SaveFile}",
+          "XboxFileID": "${SaveFile}",
+          "ContainerName1": "TPHCONTAINER",
+          "ContainerName2": "TPHCONTAINER",
+          "NamedRegexGroups": [ "(?<SaveFile>Saves\\\\Slot[0-9]+\\\\[^\\\\]+)" ]
+        }
+      ]
     }
   ]
 }
