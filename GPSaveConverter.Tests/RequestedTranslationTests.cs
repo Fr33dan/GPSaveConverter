@@ -1674,7 +1674,8 @@ namespace GPSaveConverter.Tests
         // name repeats its first. The posted Game Pass save has one container, and the Steam folder
         // holds four .bin files and a .json file of the game's own. Blob 1230789541 was tried first,
         // as for the other two games, and the game did not list the copied save (#270, 2026-12-27).
-        // 2246640833 is tried now; 85019829 is the last candidate.
+        // 2246640833 is tried now; 85019829 is the last candidate. The tables posted in #437 have a
+        // SaveData00-3 container beside SaveData00-1, so the group takes any 00-N.
 
         private static TranslationSimulator ResidentEvil7()
         {
@@ -1710,6 +1711,7 @@ namespace GPSaveConverter.Tests
 
         [Theory]
         [InlineData("data00-1.bin")]
+        [InlineData("data00-3.bin")]
         [InlineData("data000.bin")]
         public void ResidentEvil7_SteamOnlySave_HasNoContainer(string path)
         {
@@ -1717,11 +1719,50 @@ namespace GPSaveConverter.Tests
         }
 
         [Theory]
-        [InlineData("data00-3.bin")]
         [InlineData("RESIDENT EVIL 7 biohazard.json")]
         public void ResidentEvil7_OtherSteamFiles_AreLeftAlone(string path)
         {
             Assert.Equal(Outcome.NoTranslation, ResidentEvil7().ToXbox(path).Outcome);
+        }
+
+        private static TranslationSimulator ResidentEvil7FourContainers()
+        {
+            // The tables posted in #437: four containers, each with the same three blobs, and a Steam file for each.
+            var containers = new[] { "SaveData00-1", "SaveData00-3", "SaveData000", "SaveData001Slot" };
+            var xboxFiles = containers
+                .SelectMany(container => new[] { "1230789541", "2246640833", "85019829" }.Select(blob => new XboxFile(container, container, blob)))
+                .ToArray();
+            var nonXboxFiles = new[] { "data00-1.bin", "data00-3.bin", "data000.bin", "data001Slot.bin" };
+
+            return new TranslationSimulator(Profile("ResidentEvil7"), xboxFiles, nonXboxFiles);
+        }
+
+        [Theory]
+        [InlineData("00-1")]
+        [InlineData("00-3")]
+        [InlineData("000")]
+        [InlineData("001Slot")]
+        public void ResidentEvil7_FourContainers_EachMapsBothWays(string save)
+        {
+            TranslationSimulator game = ResidentEvil7FourContainers();
+            string container = "SaveData" + save;
+
+            var toNonXbox = game.ToNonXbox(new XboxFile(container, container, "2246640833"));
+            var toXbox = game.ToXbox("data" + save + ".bin");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("data" + save + ".bin", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(container + " | " + container + " | 2246640833", toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("SaveData00-3", "1230789541")]
+        [InlineData("SaveData00-3", "85019829")]
+        [InlineData("SaveData000", "85019829")]
+        public void ResidentEvil7_FourContainers_OtherBlobsAreLeftAlone(string container, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, ResidentEvil7FourContainers().ToNonXbox(new XboxFile(container, container, blob)).Outcome);
         }
 
         #endregion
