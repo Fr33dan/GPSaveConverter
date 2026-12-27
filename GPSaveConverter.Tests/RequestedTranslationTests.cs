@@ -1672,8 +1672,9 @@ namespace GPSaveConverter.Tests
 
         // The same layout as Resident Evil 2 and Village above, except that each container's second
         // name repeats its first. The posted Game Pass save has one container, and the Steam folder
-        // holds four .bin files and a .json file of the game's own. Blob 1230789541 is tried first,
-        // as for the other two games; 2246640833 is the next candidate.
+        // holds four .bin files and a .json file of the game's own. Blob 1230789541 was tried first,
+        // as for the other two games, and the game did not list the copied save (#270, 2026-12-27).
+        // 2246640833 is tried now; 85019829 is the last candidate.
 
         private static TranslationSimulator ResidentEvil7()
         {
@@ -1690,17 +1691,17 @@ namespace GPSaveConverter.Tests
         {
             TranslationSimulator game = ResidentEvil7();
 
-            var toNonXbox = game.ToNonXbox(new XboxFile("SaveData001Slot", "SaveData001Slot", "1230789541"));
+            var toNonXbox = game.ToNonXbox(new XboxFile("SaveData001Slot", "SaveData001Slot", "2246640833"));
             var toXbox = game.ToXbox("data001Slot.bin");
 
             Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
             Assert.Equal("data001Slot.bin", toNonXbox.RelativePath);
             Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
-            Assert.Equal("SaveData001Slot | SaveData001Slot | 1230789541", toXbox.XboxFile.ToString());
+            Assert.Equal("SaveData001Slot | SaveData001Slot | 2246640833", toXbox.XboxFile.ToString());
         }
 
         [Theory]
-        [InlineData("2246640833")]
+        [InlineData("1230789541")]
         [InlineData("85019829")]
         public void ResidentEvil7_OtherBlobs_AreLeftAlone(string blob)
         {
