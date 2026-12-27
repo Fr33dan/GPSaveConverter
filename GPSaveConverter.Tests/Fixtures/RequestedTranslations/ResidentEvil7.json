@@ -6,7 +6,7 @@
   "FileTranslations": [
     {
       "NonXboxFilename": "data${Save}\\.bin",
-      "XboxFileID": "1230789541",
+      "XboxFileID": "2246640833",
       "ContainerName1": "SaveData${Save}",
       "ContainerName2": "SaveData${Save}",
       "NamedRegexGroups": [ "(?<Save>[0-9]{2}-1|[0-9]{3}(?:Slot)?)" ]
