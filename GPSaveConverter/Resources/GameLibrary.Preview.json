@@ -74,27 +74,6 @@
       ]
     },
     {
-      "Name": "Disgaea 4 Complete+",
-      "PackageName": "NISAmericaInc.Disgaea4Complete_f6hsb3tktby1t",
-      "Issues": [ 150 ],
-      "FileTranslations": [
-        {
-          "NonXboxFilename": "Save_${Slot}.sav",
-          "XboxFileID": "data",
-          "ContainerName1": "save.${Slot}",
-          "ContainerName2": "Disgaea 4 Complete\\+",
-          "NamedRegexGroups": [ "(?<Slot>[0-9]{3})" ]
-        },
-        {
-          "NonXboxFilename": "SystemSave.sav",
-          "XboxFileID": "data",
-          "ContainerName1": "SystemSave",
-          "ContainerName2": "SystemSave",
-          "NamedRegexGroups": []
-        }
-      ]
-    },
-    {
       "Name": "Eiyuden Chronicle: Rising",
       "PackageName": "505GAMESS.P.A.EiyudenChronicleRising_tefn33qh9azfc",
       "Issues": [ 17 ],
