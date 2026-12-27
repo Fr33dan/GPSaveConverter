@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2026-12-25",
+  "Version": "2026-12-26",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -709,6 +709,7 @@
     { "Name": "One Piece: Pirate Warriors 4", "PackageName": "NAMCOBANDAIGamesInc.ONEPIECEPIRATEWARRIORS4Windows_gdy2aq6ez762w", "Direction": "FromXbox", "Text": "The Steam version reports a save copied from Game Pass as corrupt, because its saves are encrypted and the Game Pass ones are not. One player got it to load by converting it first, a step this tool does not do (#340)." },
     { "Name": "Palworld", "PackageName": "PocketpairInc.Palworld_ad4psfrxyesvt", "Direction": "FromXbox", "Text": "The Steam version finds worlds copied from Game Pass in its own world folder, and calls them corrupted (#286)." },
     { "Name": "Persona 3 Reload", "PackageName": "SEGAofAmericaInc.L0cb6b3aea_s751p9cej88mt", "Direction": "ToXbox", "Text": "Steam saves copied to Game Pass show up as empty slots (#165)." },
+    { "Name": "Power Rangers: Battle for the Grid", "PackageName": "nWay.PowerRangersBattlefortheGrid_p9e4qmq568j3m", "Direction": "FromXbox", "Text": "The Steam version says \"Deleting corrupted data\" for a save copied from Game Pass and returns to its title screen (#432)." },
     { "Name": "Resonance: A Plague Tale Legacy", "PackageName": "FocusHomeInteractiveSA.APlagueTaleFelons_4hny5m903y3g0", "Direction": "ToXbox", "Text": "The Xbox version discards a copied Steam save and starts a new one (#182)." },
     { "Name": "STAR WARS™ - Knights of the Old Republic™", "PackageName": "Xbox360BackwardCompatibil.PrimaryStarWarsKotOR4C41_ksqcvrsvwz2jp", "Direction": "ToXbox", "Text": "The Xbox version lists a save copied from GOG as a damaged file. Each Xbox save also holds signature files that the GOG save has nothing to put in (#363)." },
     { "Name": "Starfield", "PackageName": "BethesdaSoftworks.ProjectGold_3275kfvn8vcwc", "Text": "The Game Pass version keeps each save in many parts and the Steam version in one file, so a copied save does not work (#64)." },
