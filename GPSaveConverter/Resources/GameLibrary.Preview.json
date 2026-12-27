@@ -743,6 +743,21 @@
           "NamedRegexGroups": [ "(?<S>[0-9]+)", "(?<D>[0-9]+)", "(?<T>[0-9]+)", "(?<Year>[0-9]{2})", "(?<Month>[0-9]{2})", "(?<Day>[0-9]{2})", "(?<Hour>[0-9]{2})", "(?<Minute>[0-9]{2})", "(?<Second>[0-9]{2})" ]
         }
       ]
+    },
+    {
+      "Name": "ASTRONEER",
+      "PackageName": "SystemEraSoftworks.29415440E1269_ftk5pbg2rayv2",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\Astro\\Saved\\SaveGames\\",
+      "Issues": [ 449 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${Save}\\.savegame",
+          "XboxFileID": "${Save}",
+          "ContainerName1": "UE4SaveGameFileContainer",
+          "ContainerName2": "UE4SaveGameFileContainer",
+          "NamedRegexGroups": [ "(?<Save>[^\\\\$]+\\$[0-9.-]+)" ]
+        }
+      ]
     }
   ]
 }

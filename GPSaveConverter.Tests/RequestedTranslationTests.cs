@@ -89,6 +89,7 @@ namespace GPSaveConverter.Tests
         [InlineData("SengokuDynasty")]
         [InlineData("TwoPointHospital")]
         [InlineData("PowerRangersBattleForTheGrid")]
+        [InlineData("Astroneer")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -5017,6 +5018,84 @@ namespace GPSaveConverter.Tests
         public void PowerRangersBattleForTheGrid_DotIsNotAWildcard()
         {
             Assert.Equal(Outcome.NoTranslation, PowerRangersBattleForTheGrid("Allxsav").ToXbox("Allxsav").Outcome);
+        }
+
+        #endregion
+
+        #region ASTRONEER (#448, #449)
+
+        // The tables posted in #449, copying from Game Pass to Steam. UE4SaveGameFileContainer, under
+        // both names, holds each world as a blob named NAME$yyyy.MM.dd-HH.mm.ss. Steam keeps a world
+        // as that name with .savegame after it, beside PersistentLocalPlayerData.savecfg. The two
+        // UE4Config containers hold settings and are left out.
+        private static readonly XboxFile[] AstroneerXboxFiles =
+        {
+            new XboxFile("UE4ConfigFileContainerUWP", "UE4ConfigFileContainerUWP", "GameUserSettings"),
+            new XboxFile("UE4ConfigFileContainerUWP", "UE4ConfigFileContainerUWP", "PersistentLocalPlayerData"),
+            new XboxFile("UE4ConfigFileContainerXboxOne", "UE4ConfigFileContainerXboxOne", "PersistentLocalPlayerData"),
+            new XboxFile("UE4SaveGameFileContainer", "UE4SaveGameFileContainer", "SADRA09JADIDI$2023.06.29-00.11.48"),
+            new XboxFile("UE4SaveGameFileContainer", "UE4SaveGameFileContainer", "SAVE_1$2022.08.13-12.27.30"),
+        };
+
+        private static readonly string[] AstroneerSteamFiles =
+        {
+            "PersistentLocalPlayerData.savecfg", "SAVE_1$2026.12.27-14.29.17.savegame"
+        };
+
+        private static TranslationSimulator Astroneer()
+        {
+            return new TranslationSimulator(Profile("Astroneer"), AstroneerXboxFiles, AstroneerSteamFiles);
+        }
+
+        [Theory]
+        [InlineData("SADRA09JADIDI$2023.06.29-00.11.48")]
+        [InlineData("SAVE_1$2022.08.13-12.27.30")]
+        public void Astroneer_XboxWorld_BecomesASteamSaveOfTheSameName(string blob)
+        {
+            var result = Astroneer().ToNonXbox(new XboxFile("UE4SaveGameFileContainer", "UE4SaveGameFileContainer", blob));
+
+            // The time in the name differs from the Steam world's, so each world is a new file beside it.
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal(blob + ".savegame", result.PathOnDisk);
+        }
+
+        [Fact]
+        public void Astroneer_SteamWorld_BecomesABlobOfTheSameName()
+        {
+            var result = Astroneer().ToXbox("SAVE_1$2026.12.27-14.29.17.savegame");
+
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal("SAVE_1$2026.12.27-14.29.17", result.NewFileID);
+        }
+
+        [Fact]
+        public void Astroneer_SameWorldOnBothSides_MapsBothWays()
+        {
+            TranslationSimulator game = new TranslationSimulator(Profile("Astroneer"), AstroneerXboxFiles, new[] { "SAVE_1$2022.08.13-12.27.30.savegame" });
+            XboxFile world = new XboxFile("UE4SaveGameFileContainer", "UE4SaveGameFileContainer", "SAVE_1$2022.08.13-12.27.30");
+
+            var toNonXbox = game.ToNonXbox(world);
+            var toXbox = game.ToXbox("SAVE_1$2022.08.13-12.27.30.savegame");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal("SAVE_1$2022.08.13-12.27.30.savegame", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(world.ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Theory]
+        [InlineData("UE4ConfigFileContainerUWP", "GameUserSettings")]
+        [InlineData("UE4ConfigFileContainerUWP", "PersistentLocalPlayerData")]
+        [InlineData("UE4ConfigFileContainerXboxOne", "PersistentLocalPlayerData")]
+        public void Astroneer_Settings_AreLeftAlone(string container, string blob)
+        {
+            Assert.Equal(Outcome.NoTranslation, Astroneer().ToNonXbox(new XboxFile(container, container, blob)).Outcome);
+        }
+
+        [Fact]
+        public void Astroneer_SteamSettingsFile_IsLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, Astroneer().ToXbox("PersistentLocalPlayerData.savecfg").Outcome);
         }
 
         #endregion
