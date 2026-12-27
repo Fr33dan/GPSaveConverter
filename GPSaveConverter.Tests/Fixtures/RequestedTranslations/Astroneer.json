@@ -1,0 +1,14 @@
+{
+  "Name": "ASTRONEER",
+  "PackageName": "SystemEraSoftworks.29415440E1269_ftk5pbg2rayv2",
+  "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\Astro\\Saved\\SaveGames\\",
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "${Save}\\.savegame",
+      "XboxFileID": "${Save}",
+      "ContainerName1": "UE4SaveGameFileContainer",
+      "ContainerName2": "UE4SaveGameFileContainer",
+      "NamedRegexGroups": [ "(?<Save>[^\\\\$]+\\$[0-9.-]+)" ]
+    }
+  ]
+}
