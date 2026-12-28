@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2026-12-27A",
+  "Version": "2026-12-27B",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -733,6 +733,7 @@
     { "Name": "Persona 3 Reload", "PackageName": "SEGAofAmericaInc.L0cb6b3aea_s751p9cej88mt", "Direction": "ToXbox", "Text": "Steam saves copied to Game Pass show up as empty slots (#165)." },
     { "Name": "Power Rangers: Battle for the Grid", "PackageName": "nWay.PowerRangersBattlefortheGrid_p9e4qmq568j3m", "Direction": "FromXbox", "Text": "The Steam version says \"Deleting corrupted data\" for a save copied from Game Pass and returns to its title screen (#432)." },
     { "Name": "Resonance: A Plague Tale Legacy", "PackageName": "FocusHomeInteractiveSA.APlagueTaleFelons_4hny5m903y3g0", "Direction": "ToXbox", "Text": "The Xbox version discards a copied Steam save and starts a new one (#182)." },
+    { "Name": "Sengoku Dynasty", "PackageName": "ToplitzProductionsGmbH.SengokuDynasty_xk3erba5yp89y", "Direction": "ToXbox", "Text": "The Game Pass version lists a save copied from Steam, and starts a new game when it is loaded (#423)." },
     { "Name": "STAR WARS™ - Knights of the Old Republic™", "PackageName": "Xbox360BackwardCompatibil.PrimaryStarWarsKotOR4C41_ksqcvrsvwz2jp", "Direction": "ToXbox", "Text": "The Xbox version lists a save copied from GOG as a damaged file. Each Xbox save also holds signature files that the GOG save has nothing to put in (#363)." },
     { "Name": "Starfield", "PackageName": "BethesdaSoftworks.ProjectGold_3275kfvn8vcwc", "Text": "The Game Pass version keeps each save in many parts and the Steam version in one file, so a copied save does not work (#64)." },
     { "Name": "Supermarket Simulator", "PackageName": "18814NAISU.SupermarketSimulator_79azw0v9jg4wg", "Direction": "FromXbox", "Text": "The Game Pass version writes the save in a different format from the Steam version, which starts a new game in place of a copied save. One player moved a save by converting it by hand; #284 describes how." },
