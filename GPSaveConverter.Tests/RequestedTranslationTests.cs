@@ -5099,5 +5099,144 @@ namespace GPSaveConverter.Tests
         }
 
         #endregion
+
+        #region Grounded 2 (#457)
+
+        // The tables posted in #457, copying from Game Pass to Steam. Each Xbox save is a container
+        // named ID-<world>-<save>, under both names, holding HeaderData, ScreenshotData and WorldState.
+        // Steam keeps a save as a folder (ID-<world>)(<save>) of six files. Only the save made on
+        // quitting, LOGOUT, has a Steam folder name that follows from the container's: the others
+        // are named after the game time and the area. HostPlayer, Options and Player_* have no blob.
+        private const string GroundedXboxWorld = "179316834B169D8547752E8D5BE92502";
+        private const string GroundedSteamWorld = "B4C8C0BD440CC8D6ED0694BB26CEE057";
+
+        private static readonly string[] GroundedXboxSaves =
+        {
+            "31610C954D24B60E37F053B81352C1D8", "705B8B72474F4818693D4F95AD008721", "7395631543F2DBD74517A2B82F147B9E",
+            "74A738BE4FCE1AF24A9E69A95C17ADE7", "89FBE4B6446477FD06DA529CA5CDC07D", "AD992EF44AF6157E7F75E0A95A1EFEA1",
+            "AUTOSAVE-0", "AUTOSAVE-1", "AUTOSAVE-2", "D55C38C84ED43BE4036C4A8E7D0026DD", "DCFDF26E441996E341D6D495C5AB5C07",
+            "E3A73BFC44559894285B5A9A76E37218", "EB4860DB4DAC2613A4169BAF21B1969C", "LOGOUT"
+        };
+
+        private static readonly string[] GroundedSaveFiles =
+        {
+            "HostPlayer.csav", "Options.csav", "Player_B87015F70BA82926.C0BB2A6F56292D11.76561197990258305.csav",
+            "SaveGameHeaderData.savheader", "SaveGameScreenshot.jpg", "World.csav"
+        };
+
+        private static XboxFile[] GroundedXboxFiles(string world)
+        {
+            var files = new System.Collections.Generic.List<XboxFile>();
+            foreach (string save in GroundedXboxSaves)
+            {
+                string container = "ID-" + world + "-" + save;
+                foreach (string blob in new[] { "HeaderData", "ScreenshotData", "WorldState" })
+                {
+                    files.Add(new XboxFile(container, container, blob));
+                }
+            }
+            files.Add(new XboxFile("MaineGameUserSettings", "MaineGameUserSettings", "Data"));
+            return files.ToArray();
+        }
+
+        private static string[] GroundedSteamFiles(string world)
+        {
+            var files = new System.Collections.Generic.List<string> { "steam_autocloud.vdf" };
+            foreach (string folder in new[] { "(ID-" + world + ")(GameTime-0d, 7m, 5s)(Area-Snackbar_OOF)", "(ID-" + world + ")(LOGOUT-SAVE)" })
+            {
+                foreach (string file in GroundedSaveFiles)
+                {
+                    files.Add(folder + "\\" + file);
+                }
+            }
+            return files.ToArray();
+        }
+
+        private static TranslationSimulator Grounded2(string steamWorld)
+        {
+            return new TranslationSimulator(Profile("Grounded2"), GroundedXboxFiles(GroundedXboxWorld), GroundedSteamFiles(steamWorld));
+        }
+
+        [Theory]
+        [InlineData("WorldState", "World.csav")]
+        [InlineData("HeaderData", "SaveGameHeaderData.savheader")]
+        [InlineData("ScreenshotData", "SaveGameScreenshot.jpg")]
+        public void Grounded2_XboxLogoutSave_BecomesASteamSaveFolder(string blob, string file)
+        {
+            string container = "ID-" + GroundedXboxWorld + "-LOGOUT";
+            var result = Grounded2(GroundedSteamWorld).ToNonXbox(new XboxFile(container, container, blob));
+
+            // The world on Steam is another one, so the Xbox world becomes a folder beside it.
+            Assert.Equal(Outcome.NewFile, result.Outcome);
+            Assert.Equal("(ID-" + GroundedXboxWorld + ")(LOGOUT-SAVE)\\" + file, result.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("WorldState", "World.csav")]
+        [InlineData("HeaderData", "SaveGameHeaderData.savheader")]
+        [InlineData("ScreenshotData", "SaveGameScreenshot.jpg")]
+        public void Grounded2_SameWorldOnBothSides_MapsBothWays(string blob, string file)
+        {
+            TranslationSimulator game = Grounded2(GroundedXboxWorld);
+            string container = "ID-" + GroundedXboxWorld + "-LOGOUT";
+            string path = "(ID-" + GroundedXboxWorld + ")(LOGOUT-SAVE)\\" + file;
+
+            var toNonXbox = game.ToNonXbox(new XboxFile(container, container, blob));
+            var toXbox = game.ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(new XboxFile(container, container, blob).ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Grounded2_SteamLogoutSave_NeedsANewContainer()
+        {
+            var result = Grounded2(GroundedSteamWorld).ToXbox("(ID-" + GroundedSteamWorld + ")(LOGOUT-SAVE)\\World.csav");
+
+            Assert.Equal(Outcome.NoContainer, result.Outcome);
+        }
+
+        [Fact]
+        public void Grounded2_SteamLogoutSave_NamesItsContainer()
+        {
+            FileTranslation world = Profile("Grounded2")[0];
+            world.XboxProfileID = TranslationSimulator.XboxProfileID;
+            string problem;
+
+            string[] names = world.NewContainerNames("(ID-" + GroundedSteamWorld + ")(LOGOUT-SAVE)\\World.csav", TranslationSimulator.XboxProfileID, out problem);
+
+            Assert.Null(problem);
+            Assert.Equal(new[] { "ID-" + GroundedSteamWorld + "-LOGOUT", "ID-" + GroundedSteamWorld + "-LOGOUT" }, names);
+        }
+
+        [Theory]
+        [InlineData("31610C954D24B60E37F053B81352C1D8")]
+        [InlineData("AUTOSAVE-0")]
+        public void Grounded2_OtherXboxSaves_AreLeftAlone(string save)
+        {
+            string container = "ID-" + GroundedXboxWorld + "-" + save;
+            Assert.Equal(Outcome.NoTranslation, Grounded2(GroundedSteamWorld).ToNonXbox(new XboxFile(container, container, "WorldState")).Outcome);
+        }
+
+        [Fact]
+        public void Grounded2_Settings_AreLeftAlone()
+        {
+            Assert.Equal(Outcome.NoTranslation, Grounded2(GroundedSteamWorld).ToNonXbox(new XboxFile("MaineGameUserSettings", "MaineGameUserSettings", "Data")).Outcome);
+        }
+
+        [Theory]
+        [InlineData("steam_autocloud.vdf")]
+        [InlineData("(ID-B4C8C0BD440CC8D6ED0694BB26CEE057)(LOGOUT-SAVE)\\HostPlayer.csav")]
+        [InlineData("(ID-B4C8C0BD440CC8D6ED0694BB26CEE057)(LOGOUT-SAVE)\\Options.csav")]
+        [InlineData("(ID-B4C8C0BD440CC8D6ED0694BB26CEE057)(LOGOUT-SAVE)\\Player_B87015F70BA82926.C0BB2A6F56292D11.76561197990258305.csav")]
+        [InlineData("(ID-B4C8C0BD440CC8D6ED0694BB26CEE057)(GameTime-0d, 7m, 5s)(Area-Snackbar_OOF)\\World.csav")]
+        public void Grounded2_SteamFilesWithNoBlob_AreLeftAlone(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, Grounded2(GroundedSteamWorld).ToXbox(path).Outcome);
+        }
+
+        #endregion
     }
 }

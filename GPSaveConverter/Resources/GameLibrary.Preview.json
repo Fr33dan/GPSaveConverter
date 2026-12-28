@@ -737,6 +737,35 @@
           "NamedRegexGroups": [ "(?<Save>[^\\\\$]+\\$[0-9.-]+)" ]
         }
       ]
+    },
+    {
+      "Name": "Grounded 2",
+      "PackageName": "Microsoft.OE-Augusta_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%USERPROFILE%\\Saved Games\\Grounded2\\",
+      "Issues": [ 457 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "\\(ID-${World}\\)\\(LOGOUT-SAVE\\)\\\\World\\.csav",
+          "XboxFileID": "WorldState",
+          "ContainerName1": "ID-${World}-LOGOUT",
+          "ContainerName2": "ID-${World}-LOGOUT",
+          "NamedRegexGroups": [ "(?<World>[0-9A-F]{32})" ]
+        },
+        {
+          "NonXboxFilename": "\\(ID-${World}\\)\\(LOGOUT-SAVE\\)\\\\SaveGameHeaderData\\.savheader",
+          "XboxFileID": "HeaderData",
+          "ContainerName1": "ID-${World}-LOGOUT",
+          "ContainerName2": "ID-${World}-LOGOUT",
+          "NamedRegexGroups": [ "(?<World>[0-9A-F]{32})" ]
+        },
+        {
+          "NonXboxFilename": "\\(ID-${World}\\)\\(LOGOUT-SAVE\\)\\\\SaveGameScreenshot\\.jpg",
+          "XboxFileID": "ScreenshotData",
+          "ContainerName1": "ID-${World}-LOGOUT",
+          "ContainerName2": "ID-${World}-LOGOUT",
+          "NamedRegexGroups": [ "(?<World>[0-9A-F]{32})" ]
+        }
+      ]
     }
   ]
 }
