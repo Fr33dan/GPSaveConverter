@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2026-12-27B",
+  "Version": "2026-12-29",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -719,8 +719,13 @@
     { "Name": "Dragon Ball Xenoverse 2", "PackageName": "NAMCOBANDAIGamesInc.DBXV2BaseGame_gdy2aq6ez762w", "Text": "The game calls a copied save corrupt, whichever way it was copied (#155)." },
     { "Name": "Dune: Awakening", "PackageName": "FuncomOsloAS.ProjectSeabass_pkaskhy6cdq4g", "Text": "The copy is complete but the character only appears after the game's own account row is rewritten: game.db keys the character to a row in its accounts table (user, funcom_id, platform_id, platform_name), so a copied save comes up as a new level 0 character until those four values are changed to the other store's account. The world itself is intact. #303 describes how." },
     { "Name": "Eiyuden Chronicle: Hundred Heroes", "PackageName": "505GAMESS.P.A.EiyudenChronicleHundredHeroes_tefn33qh9azfc", "Text": "The two versions write the save differently. The game called a copied save corrupt and deleted it (#93)." },
+    { "Name": "Empire of Sin", "PackageName": "ParadoxInteractive.ProjectRenegadePC_zfnrdv2de78ny", "Text": "The Steam version writes its save as plain text and the Game Pass version as binary data, so a copied save does not work (#12)." },
     { "Name": "Fallout 4", "PackageName": "BethesdaSoftworks.Fallout4-CoreGame_3275kfvn8vcwc", "Text": "The Game Pass version keeps each save in several parts and the Steam version in one file, so a copied save does not work (#260)." },
     { "Name": "FINAL FANTASY VII REMAKE INTERGRADE", "PackageName": "39EA002F.EXED1_n746a19ndrrjg", "Text": "The save does not carry over in either direction. The Game Pass version calls a save copied from Steam corrupted, and with ff7remakecommon.sav copied too it does not reach its main menu (#298). The Steam version shows saves copied from Game Pass with nonsense in them and does not load them (#354)." },
+    { "Name": "FINAL FANTASY XII THE ZODIAC AGE", "PackageName": "39EA002F.FFXIITZA-MSstore_n746a19ndrrjg", "Direction": "FromXbox", "Text": "The Steam version calls a save copied from Game Pass corrupt (#69)." },
+    { "Name": "FINAL FANTASY XVI", "PackageName": "39EA002F.Hermia_n746a19ndrrjg", "Text": "The Steam version keeps each save inside a picture and the Game Pass version as plain data, so a copied save does not work. One player moved a save from Steam to Game Pass by converting it first, a step this tool does not do. #134 describes how." },
+    { "Name": "Football Manager 26", "PackageName": "SportsInteractive.FootballManager26_5w3tn6tb6stnm", "Text": "The Game Pass version keeps each career save in numbered parts and the Steam version in one .fm file, so a copied save does not work (#291)." },
+    { "Name": "Football Manager 27", "PackageName": "SportsInteractive.FootballManager27_5w3tn6tb6stnm", "Text": "The Game Pass version keeps each career save in numbered parts and the Steam version in one .fm file, so a copied save does not work (#376, #393)." },
     { "Name": "Forza Horizon 4", "PackageName": "Microsoft.SunriseBaseGame_8wekyb3d8bbwe", "Text": "The game rejects a copied save (#146)." },
     { "Name": "Halo Infinite", "PackageName": "Microsoft.254428597CFE2_8wekyb3d8bbwe", "Direction": "FromXbox", "Text": "The Steam version loads a save copied from Game Pass only after the first 272 bytes of one of its own saves are added to it with a hex editor. #76 describes how." },
     { "Name": "KINGDOM HEARTS -HD 1.5+2.5 ReMIX-", "PackageName": "39EA002F.KH1.52.5_n746a19ndrrjg", "Direction": "ToXbox", "Text": "A Kingdom Hearts Final Mix save copied from Steam was missing in the Game Pass version (#308)." },
