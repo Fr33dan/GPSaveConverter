@@ -90,6 +90,7 @@ namespace GPSaveConverter.Tests
         [InlineData("TwoPointHospital")]
         [InlineData("PowerRangersBattleForTheGrid")]
         [InlineData("Astroneer")]
+        [InlineData("Frostpunk2")]
         public void Profile_PassesTheLibraryChecks(string game)
         {
             foreach (FileTranslation translation in Profile(game))
@@ -5235,6 +5236,79 @@ namespace GPSaveConverter.Tests
         public void Grounded2_SteamFilesWithNoBlob_AreLeftAlone(string path)
         {
             Assert.Equal(Outcome.NoTranslation, Grounded2(GroundedSteamWorld).ToXbox(path).Outcome);
+        }
+
+        #endregion
+
+        #region Frostpunk 2 (#464)
+
+        // The tables posted in #464, copying from Game Pass to Steam. Each Xbox save is a container
+        // under both names, holding a Data blob. The Steam side had no save yet. The reporter then
+        // copied the newest blob over by hand, named after the blob's own file with .sav added, and
+        // the Steam version loaded it. The names the Steam version gives its own saves are not known.
+        private static readonly string[] Frostpunk2SteamFiles =
+        {
+            ".profile", "FrostPunk2SaveGame.sav", "GiulioAdriano.profile", "RUNE.profile", "SaveFiles.txt"
+        };
+
+        private static XboxFile Frostpunk2Container(string name)
+        {
+            return new XboxFile(name, name, "Data");
+        }
+
+        private static TranslationSimulator Frostpunk2(params string[] moreSteamFiles)
+        {
+            XboxFile[] xboxFiles = new[]
+            {
+                "AutoSave1", "AutoSave2", "ChapterSave_1", "ChapterSave_2", "ChapterSave_3",
+                "GeneratedSave", "GeneratedSave_1", "GeneratedSave_2", "GeneratedSave_3"
+            }.Select(Frostpunk2Container).ToArray();
+            return new TranslationSimulator(Profile("Frostpunk2"), xboxFiles, Frostpunk2SteamFiles.Concat(moreSteamFiles).ToArray());
+        }
+
+        [Theory]
+        [InlineData("AutoSave1")]
+        [InlineData("AutoSave2")]
+        [InlineData("ChapterSave_1")]
+        [InlineData("ChapterSave_2")]
+        [InlineData("ChapterSave_3")]
+        [InlineData("GeneratedSave")]
+        [InlineData("GeneratedSave_1")]
+        [InlineData("GeneratedSave_2")]
+        [InlineData("GeneratedSave_3")]
+        public void Frostpunk2_XboxSave_BecomesASavFileOfTheSameName(string name)
+        {
+            var toNonXbox = Frostpunk2().ToNonXbox(Frostpunk2Container(name));
+
+            Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+            Assert.Equal(name + ".sav", toNonXbox.PathOnDisk);
+        }
+
+        [Theory]
+        [InlineData("AutoSave1")]
+        [InlineData("ChapterSave_3")]
+        [InlineData("GeneratedSave")]
+        [InlineData("GeneratedSave_1")]
+        public void Frostpunk2_SaveOnBothSides_MapsBothWays(string name)
+        {
+            TranslationSimulator game = Frostpunk2(name + ".sav");
+
+            var toNonXbox = game.ToNonXbox(Frostpunk2Container(name));
+            var toXbox = game.ToXbox(name + ".sav");
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(name + ".sav", toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(Frostpunk2Container(name).ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void Frostpunk2_SteamFilesPosted_AreLeftAlone()
+        {
+            foreach (string path in Frostpunk2SteamFiles)
+            {
+                Assert.Equal(Outcome.NoTranslation, Frostpunk2().ToXbox(path).Outcome);
+            }
         }
 
         #endregion
