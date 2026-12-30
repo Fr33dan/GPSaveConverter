@@ -730,6 +730,21 @@
           "NamedRegexGroups": [ "(?<World>[0-9A-F]{32})" ]
         }
       ]
+    },
+    {
+      "Name": "Frostpunk 2: PC Edition",
+      "PackageName": "4063811bitstudios.Frostpunk2ConsoleEdition_gwy9gn5q9j1y6",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\11bitstudios\\Frostpunk2\\Steam\\Saved\\SaveGames\\",
+      "Issues": [ 464 ],
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "${Save}\\.sav",
+          "XboxFileID": "Data",
+          "ContainerName1": "${Save}",
+          "ContainerName2": "${Save}",
+          "NamedRegexGroups": [ "(?<Save>AutoSave[0-9]+|ChapterSave_[0-9]+|GeneratedSave(?:_[0-9]+)?)" ]
+        }
+      ]
     }
   ]
 }
