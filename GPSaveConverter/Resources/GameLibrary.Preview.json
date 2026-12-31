@@ -333,27 +333,6 @@
       ]
     },
     {
-      "Name": "DEATH STRANDING DIRECTOR'S CUT",
-      "PackageName": "KOJIMAPRODUCTIONSCo.Ltd.DSDC_98qq2hk7wynyj",
-      "Issues": [ 274 ],
-      "FileTranslations": [
-        {
-          "NonXboxFilename": "${Slot}\\\\checkpoint\\.dat",
-          "XboxFileID": "checkpoint\\.dat",
-          "ContainerName1": "${Slot}",
-          "ContainerName2": "",
-          "NamedRegexGroups": [ "(?<Slot>(?:auto|manual|quick)save[0-9]+)" ]
-        },
-        {
-          "NonXboxFilename": "profile\\\\profile\\.dat",
-          "XboxFileID": "profile\\.dat",
-          "ContainerName1": "profile",
-          "ContainerName2": "",
-          "NamedRegexGroups": [ ]
-        }
-      ]
-    },
-    {
       "Name": "PlateUp!",
       "PackageName": "YogscastGames.PlateUp_68gs7gbvws9cw",
       "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\It's Happening\\PlateUp\\",
