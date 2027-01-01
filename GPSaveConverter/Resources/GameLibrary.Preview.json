@@ -735,14 +735,7 @@
       ],
       "FileTranslations": [
         {
-          "NonXboxFilename": "User\\.ftk2",
-          "XboxFileID": "User\\.json",
-          "ContainerName1": "UserData-${XboxProfileID_Int}",
-          "ContainerName2": "UserData-${XboxProfileID_Int}",
-          "NamedRegexGroups": []
-        },
-        {
-          "NonXboxFilename": "GameRuns\\\\${Run}\\.ftk2",
+          "NonXboxFilename": "GameRuns\\\\${Run}\\.ftk2z",
           "XboxFileID": "${Run}\\.ftk2z",
           "ContainerName1": "run-${XboxProfileID_Int}-[a-z2-7]{26}",
           "ContainerName2": "run-${XboxProfileID_Int}-[a-z2-7]{26}",
