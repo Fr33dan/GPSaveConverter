@@ -1,0 +1,14 @@
+{
+  "Name": "For The King II",
+  "PackageName": "CurveDigital.ForTheKingII_1ezqdnbhnc70m",
+  "BaseNonXboxSaveLocation": "%USERPROFILE%\\AppData\\LocalLow\\IronOak Games\\For The King II\\",
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "User\\.ftk2",
+      "XboxFileID": "User\\.json",
+      "ContainerName1": "UserData-${XboxProfileID_Int}",
+      "ContainerName2": "UserData-${XboxProfileID_Int}",
+      "NamedRegexGroups": []
+    }
+  ]
+}
