@@ -5317,9 +5317,9 @@ namespace GPSaveConverter.Tests
         #region For The King II (#469)
 
         // The tables posted in #469, copying from Game Pass to Steam, with the reporter's Xbox profile
-        // ID replaced by the one TranslationSimulator.XboxProfileID stands for. Only the player's
-        // profile, User, is in both lists. The Steam list shows no saved run, so where the blobs of the
-        // "run-" and "pre-" containers belong is not known yet and they have no translation.
+        // ID replaced by the one TranslationSimulator.XboxProfileID stands for. The Steam list is the
+        // second one posted, made after the reporter started a run there so that its file shows. What
+        // the blobs of the "pre-" containers are is not known, and they have no translation.
         private const string ForTheKingXboxID = "2533274790395905";
 
         private static readonly XboxFile ForTheKingProfile = ForTheKingFile("UserData-" + ForTheKingXboxID, "User.json");
@@ -5330,22 +5330,31 @@ namespace GPSaveConverter.Tests
             ForTheKingFile("pre-" + ForTheKingXboxID + "-3r6xulsigzfa3c6fefduv3an4m", "dc7d7a2e-4836-4a0d-8bc5-21474aec0de3.json"),
             ForTheKingFile("pre-" + ForTheKingXboxID + "-c5ulsfpiqjda7fl66itzn6v6he", "1768b915-e882-460f-957e-f22796fabe39.json"),
             ForTheKingFile("pre-" + ForTheKingXboxID + "-mgblffrlxvhftllxfzhxvdh3ie", "6182b296-2bbd-4e59-ad77-2e4f7a8cfb41.json"),
-            ForTheKingFile("pre-" + ForTheKingXboxID + "-pu3kgbekjndv3p5ma2aqathlmi", "7d36a304-8a4b-475d-bfac-0681004ceb62.json"),
+            ForTheKingFile("pre-" + ForTheKingXboxID + "-pu3kgbekjndv3p5ma2aqathlmi", "7d36a304-8a4b-475d-bfac-0681004ceb62.json")
+        };
+
+        // The last part of a run's container name is the run's ID again, its 16 bytes written in base 32.
+        // A translation cannot work that out from the name of a Steam file.
+        private static readonly XboxFile[] ForTheKingRuns =
+        {
             ForTheKingFile("run-" + ForTheKingXboxID + "-atf5q64o4jbt7kjz6fi5uwyjc4", "04cbd87b-8ee2-433f-a939-f151da5b0917.ftk2z"),
             ForTheKingFile("run-" + ForTheKingXboxID + "-edw2julqzzbyri3jolyanlwz3y", "20eda4d1-70ce-4388-a369-72f006aed9de.ftk2z"),
             ForTheKingFile("run-" + ForTheKingXboxID + "-rbfzoutou5a7dkhk7nv3ti5bi4", "884b9752-6ea7-41f1-a8ea-fb6bb9a3a147.ftk2z"),
             ForTheKingFile("run-" + ForTheKingXboxID + "-tho5ssxhu5fgne3wbh6xhywalm", "99ddd94a-e7a7-4a66-9376-09fd73e2c05b.ftk2z")
         };
 
+        private const string ForTheKingSteamRun = "GameRuns\\4ee0d949-17ec-46ce-bef1-ef4082f0481d.ftk2";
+
         private static readonly string[] ForTheKingSteamFiles =
         {
             "Blocklist.bin", "Player-prev.log", "Player.log", "steam_autocloud.vdf", "User.ftk2",
-            "Backups\\User-backup-ce201dad-1c88-45bd-9035-856a7b01a24d.ftk2",
-            "Backups\\User-backup-f96183b6-1f65-4490-ae02-0206c1676150.ftk2",
+            "Backups\\User-backup-9cf5c5a5-2401-4daf-a4af-01f824143dda.ftk2",
+            "Backups\\User-backup-e5de1d35-1cd3-412c-8031-35c4cccfda1f.ftk2",
             "BugReport\\2025-05-16 16-15-46.jpg", "BugReport\\2025-05-23 17-23-09.jpg",
             "BugReport\\2026-01-09 16-29-31.jpg", "BugReport\\2026-01-16 16-50-27.jpg",
             "BugReport\\2026-11-13 19-02-25.jpg", "BugReport\\2026-11-14 22-24-53.jpg",
-            "BugReport\\2026-11-28 18-24-23.jpg", "BugReport\\2026-11-28 18-25-06.jpg"
+            "BugReport\\2026-11-28 18-24-23.jpg", "BugReport\\2026-11-28 18-25-06.jpg",
+            ForTheKingSteamRun
         };
 
         private static XboxFile ForTheKingFile(string container, string blob)
@@ -5355,7 +5364,7 @@ namespace GPSaveConverter.Tests
 
         private static TranslationSimulator ForTheKingII()
         {
-            return new TranslationSimulator(Profile("ForTheKingII"), ForTheKingOtherXboxFiles.Concat(new[] { ForTheKingProfile }).ToArray(), ForTheKingSteamFiles);
+            return new TranslationSimulator(Profile("ForTheKingII"), ForTheKingOtherXboxFiles.Concat(ForTheKingRuns).Concat(new[] { ForTheKingProfile }).ToArray(), ForTheKingSteamFiles);
         }
 
         [Fact]
@@ -5371,6 +5380,34 @@ namespace GPSaveConverter.Tests
         }
 
         [Fact]
+        public void ForTheKingII_XboxRuns_GoToSteamUnderTheirOwnNames()
+        {
+            foreach (XboxFile run in ForTheKingRuns)
+            {
+                var toNonXbox = ForTheKingII().ToNonXbox(run);
+
+                Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
+                Assert.Equal("GameRuns\\" + Path.ChangeExtension(run.FileID, ".ftk2"), toNonXbox.PathOnDisk);
+            }
+        }
+
+        [Fact]
+        public void ForTheKingII_OnlySteamRuns_AreLeftOutOfATransfer()
+        {
+            // The translation finds any run's container. In a save with a single run, a Steam run would
+            // be added to the container of that other run, so the entry keeps Steam runs out.
+            string fixture = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixtures", "RequestedTranslations", "ForTheKingII.json");
+            List<FileLeftOut> leftOut = JsonSerializer.Deserialize<GameInfo>(File.ReadAllText(fixture)).FilesLeftOut;
+
+            Assert.Equal(new[] { ForTheKingSteamRun }, ForTheKingSteamFiles.Where(path => leftOut.Any(f => f.MatchesNonXbox(path))));
+            foreach (XboxFile file in ForTheKingOtherXboxFiles.Concat(ForTheKingRuns).Concat(new[] { ForTheKingProfile }))
+            {
+                Assert.DoesNotContain(leftOut, f => f.MatchesXbox(file.ContainerName1, file.ContainerName2, file.FileID));
+            }
+            Assert.All(leftOut, f => Assert.Null(f.FindProblem()));
+        }
+
+        [Fact]
         public void ForTheKingII_OtherXboxFiles_AreLeftAlone()
         {
             foreach (XboxFile file in ForTheKingOtherXboxFiles)
@@ -5382,7 +5419,7 @@ namespace GPSaveConverter.Tests
         [Fact]
         public void ForTheKingII_OtherSteamFiles_AreLeftAlone()
         {
-            foreach (string path in ForTheKingSteamFiles.Where(f => f != "User.ftk2"))
+            foreach (string path in ForTheKingSteamFiles.Where(f => f != "User.ftk2" && f != ForTheKingSteamRun))
             {
                 Assert.Equal(Outcome.NoTranslation, ForTheKingII().ToXbox(path).Outcome);
             }
