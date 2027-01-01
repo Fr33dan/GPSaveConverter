@@ -5320,6 +5320,10 @@ namespace GPSaveConverter.Tests
         // ID replaced by the one TranslationSimulator.XboxProfileID stands for. The Steam list is the
         // second one posted, made after the reporter started a run there so that its file shows. What
         // the blobs of the "pre-" containers are is not known, and they have no translation.
+        //
+        // The reporter copied User.json over User.ftk2, and the runs to GameRuns under the ending .ftk2
+        // that Steam gives its own. Neither worked. The profile has no translation since then, and the
+        // runs keep the ending they have on Xbox, which is the other name they could need.
         private const string ForTheKingXboxID = "2533274790395905";
 
         private static readonly XboxFile ForTheKingProfile = ForTheKingFile("UserData-" + ForTheKingXboxID, "User.json");
@@ -5368,15 +5372,10 @@ namespace GPSaveConverter.Tests
         }
 
         [Fact]
-        public void ForTheKingII_Profile_MapsBothWays()
+        public void ForTheKingII_Profile_IsLeftAlone()
         {
-            var toNonXbox = ForTheKingII().ToNonXbox(ForTheKingProfile);
-            var toXbox = ForTheKingII().ToXbox("User.ftk2");
-
-            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
-            Assert.Equal("User.ftk2", toNonXbox.RelativePath);
-            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
-            Assert.Equal(ForTheKingProfile.ToString(), toXbox.XboxFile.ToString());
+            Assert.Equal(Outcome.NoTranslation, ForTheKingII().ToNonXbox(ForTheKingProfile).Outcome);
+            Assert.Equal(Outcome.NoTranslation, ForTheKingII().ToXbox("User.ftk2").Outcome);
         }
 
         [Fact]
@@ -5387,7 +5386,7 @@ namespace GPSaveConverter.Tests
                 var toNonXbox = ForTheKingII().ToNonXbox(run);
 
                 Assert.Equal(Outcome.NewFile, toNonXbox.Outcome);
-                Assert.Equal("GameRuns\\" + Path.ChangeExtension(run.FileID, ".ftk2"), toNonXbox.PathOnDisk);
+                Assert.Equal("GameRuns\\" + run.FileID, toNonXbox.PathOnDisk);
             }
         }
 
@@ -5419,7 +5418,7 @@ namespace GPSaveConverter.Tests
         [Fact]
         public void ForTheKingII_OtherSteamFiles_AreLeftAlone()
         {
-            foreach (string path in ForTheKingSteamFiles.Where(f => f != "User.ftk2" && f != ForTheKingSteamRun))
+            foreach (string path in ForTheKingSteamFiles)
             {
                 Assert.Equal(Outcome.NoTranslation, ForTheKingII().ToXbox(path).Outcome);
             }
