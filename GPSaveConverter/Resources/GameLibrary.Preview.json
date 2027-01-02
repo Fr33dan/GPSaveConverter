@@ -644,29 +644,6 @@
       ]
     },
     {
-      "Name": "South of Midnight",
-      "PackageName": "Microsoft.XGSMidnight_8wekyb3d8bbwe",
-      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\SouthOfMidnight\\Saved\\SaveSystem\\<user-id_SteamID64>\\",
-      "TargetProfileTypes": [ "Steam" ],
-      "Issues": [ 415 ],
-      "FileTranslations": [
-        {
-          "NonXboxFilename": "SaveSlots\\\\${Slot}__${Part}\\.dat",
-          "XboxFileID": "${Slot}__${Part}",
-          "ContainerName1": "SaveSlots",
-          "ContainerName2": "SaveSlots",
-          "NamedRegexGroups": [ "(?<Slot>slot[0-9]+)", "(?<Part>Dat|Env|Img)" ]
-        },
-        {
-          "NonXboxFilename": "PlayerProfile\\\\GameSettings__${Part}\\.dat",
-          "XboxFileID": "GameSettings__${Part}",
-          "ContainerName1": "PlayerProfile",
-          "ContainerName2": "PlayerProfile",
-          "NamedRegexGroups": [ "(?<Part>Dat|Env|Img)" ]
-        }
-      ]
-    },
-    {
       "Name": "ASTRONEER",
       "PackageName": "SystemEraSoftworks.29415440E1269_ftk5pbg2rayv2",
       "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\Astro\\Saved\\SaveGames\\",
