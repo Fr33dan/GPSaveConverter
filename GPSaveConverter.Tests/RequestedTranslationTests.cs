@@ -5432,7 +5432,8 @@ namespace GPSaveConverter.Tests
         // one of its own name, the Steam version started again at the tutorial. The reporter then
         // found a description of a copy by hand that is said to work. It puts the save slots under the
         // same names, and the other, larger Xbox file in SystemData.vdf. That other file is taken to be
-        // GameData.dat, the only blob that is not a slot.
+        // GameData.dat, the only blob that is not a slot. The reporter then confirmed that the
+        // Steam version loads the save with its progress and unlocks, though not the chosen outfit.
         private static readonly string[] NinjaGaiden4Slots = Enumerable.Range(0, 9).Select(n => "SlotData_" + n + ".dat").ToArray();
 
         private static readonly string[] NinjaGaiden4SteamFiles =
