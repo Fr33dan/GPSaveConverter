@@ -772,8 +772,11 @@ namespace GPSaveConverter.Tests
             Assert.Equal(expectedOrder, string.Join(",", save.ReadIndexEntries().Select(entry => entry.Name1)));
         }
 
-        [Fact]
-        public async Task CopyToXbox_NameOfTheContainerIsAPatternForMany_IsRefusedAndNothingIsMade()
+        [Theory]
+        [InlineData(true)]
+        // The window never asks about a container that cannot be named, so this is what it passes (#344).
+        [InlineData(false)]
+        public async Task CopyToXbox_NameOfTheContainerIsAPatternForMany_IsRefusedAndNothingIsMade(bool createContainers)
         {
             save.WithXboxFile("Other", "Other", "Data", "xbox data")
                 .WithNonXboxFile("slot1", "steam save")
@@ -782,7 +785,7 @@ namespace GPSaveConverter.Tests
             GameInfo game = Game(Translation("Save.*", "", "Data", "${File}", "(?<File>[\\w]+)"));
             SortedDictionary<string, string> before = FolderContents.Read(save.ProfileFolder);
 
-            Exception refused = await Assert.ThrowsAnyAsync<Exception>(() => CopyToXbox(game, true, "slot1"));
+            Exception refused = await Assert.ThrowsAnyAsync<Exception>(() => CopyToXbox(game, createContainers, "slot1"));
 
             Assert.Contains("cannot be created", refused.Message);
             Assert.Contains("Save.*", refused.Message);

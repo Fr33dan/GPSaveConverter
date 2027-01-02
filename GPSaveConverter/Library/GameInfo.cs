@@ -495,16 +495,18 @@ namespace GPSaveConverter.Library
 
                 if (containers.Count == 0 && createOrUpdate)
                 {
-                    if (!createContainers)
-                    {
-                        throw new Exception("Target Xbox container does not exist, and creating it was not asked for.");
-                    }
-
+                    // First, because the window does not ask about a container that cannot be named.
+                    // Saying that creating it was not asked for would hide the reason (#344).
                     string problem;
                     string[] names = t.NewContainerNames(file.RelativePath, index.XboxProfileID, out problem);
                     if (names == null)
                     {
-                        throw new Exception("Target Xbox container does not exist and cannot be created. " + problem);
+                        throw new Exception("Target Xbox container does not exist and cannot be created. " + problem + Environment.NewLine + Environment.NewLine + "Save once in the Xbox version of the game, in the slot to be replaced, so that the container exists.");
+                    }
+
+                    if (!createContainers)
+                    {
+                        throw new Exception("Target Xbox container does not exist, and creating it was not asked for.");
                     }
 
                     // Checked before the container is made, so that a file which cannot go into it
