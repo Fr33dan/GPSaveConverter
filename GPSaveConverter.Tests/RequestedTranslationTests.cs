@@ -4699,6 +4699,9 @@ namespace GPSaveConverter.Tests
         // version covered the slots only and left PlayerProfile out as settings; the reporter said the
         // game then looped back to its logos when loading the copied save, so PlayerProfile's
         // GameSettings blobs now go to PlayerProfile\GameSettings__<part>.dat as well.
+        // The reporter then confirmed that slot0001 loads on Steam. Their save location was the folder
+        // above the SteamID64 one, so the tool had put the new slot's files beside that folder, and they
+        // moved them into it by hand. The entry's save location ends in the SteamID64 folder.
         private static readonly XboxFile[] SouthOfMidnightXboxFiles = new[]
         {
             new XboxFile("PlayerProfile", "PlayerProfile", "GameSettings__Dat"),
