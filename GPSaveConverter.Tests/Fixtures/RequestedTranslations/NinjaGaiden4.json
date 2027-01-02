@@ -1,0 +1,21 @@
+{
+  "Name": "NINJA GAIDEN 4",
+  "PackageName": "Microsoft.TOROretail_8wekyb3d8bbwe",
+  "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\NINJAGAIDEN4\\",
+  "FileTranslations": [
+    {
+      "NonXboxFilename": "SlotData_${Slot}\\.dat",
+      "XboxFileID": "SlotData_${Slot}\\.dat",
+      "ContainerName1": "NINJAGAIDEN4",
+      "ContainerName2": "NINJAGAIDEN4",
+      "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
+    },
+    {
+      "NonXboxFilename": "SystemData\\.vdf",
+      "XboxFileID": "GameData\\.dat",
+      "ContainerName1": "NINJAGAIDEN4",
+      "ContainerName2": "NINJAGAIDEN4",
+      "NamedRegexGroups": []
+    }
+  ]
+}

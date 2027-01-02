@@ -5425,5 +5425,64 @@ namespace GPSaveConverter.Tests
         }
 
         #endregion
+
+        #region NINJA GAIDEN 4 (#417)
+
+        // The tables posted in #417, copying from Game Pass to Steam. With every file copied to the
+        // one of its own name, the Steam version started again at the tutorial. The reporter then
+        // found a description of a copy by hand that is said to work. It puts the save slots under the
+        // same names, and the other, larger Xbox file in SystemData.vdf. That other file is taken to be
+        // GameData.dat, the only blob that is not a slot.
+        private static readonly string[] NinjaGaiden4Slots = Enumerable.Range(0, 9).Select(n => "SlotData_" + n + ".dat").ToArray();
+
+        private static readonly string[] NinjaGaiden4SteamFiles =
+            new[] { "GameData.dat", "steam_autocloud.vdf", "SystemData.vdf" }.Concat(NinjaGaiden4Slots).ToArray();
+
+        private static XboxFile NinjaGaiden4File(string blob)
+        {
+            return new XboxFile("NINJAGAIDEN4", "NINJAGAIDEN4", blob);
+        }
+
+        private static TranslationSimulator NinjaGaiden4()
+        {
+            XboxFile[] xboxFiles = new[] { "GameData.dat" }.Concat(NinjaGaiden4Slots).Select(NinjaGaiden4File).ToArray();
+            return new TranslationSimulator(Profile("NinjaGaiden4"), xboxFiles, NinjaGaiden4SteamFiles);
+        }
+
+        private static void AssertNinjaGaiden4Pair(string blob, string path)
+        {
+            var toNonXbox = NinjaGaiden4().ToNonXbox(NinjaGaiden4File(blob));
+            var toXbox = NinjaGaiden4().ToXbox(path);
+
+            Assert.Equal(Outcome.ExistingFile, toNonXbox.Outcome);
+            Assert.Equal(path, toNonXbox.RelativePath);
+            Assert.Equal(Outcome.ExistingFile, toXbox.Outcome);
+            Assert.Equal(NinjaGaiden4File(blob).ToString(), toXbox.XboxFile.ToString());
+        }
+
+        [Fact]
+        public void NinjaGaiden4_Slots_KeepTheirNames()
+        {
+            foreach (string slot in NinjaGaiden4Slots)
+            {
+                AssertNinjaGaiden4Pair(slot, slot);
+            }
+        }
+
+        [Fact]
+        public void NinjaGaiden4_GameData_PairsWithSystemData()
+        {
+            AssertNinjaGaiden4Pair("GameData.dat", "SystemData.vdf");
+        }
+
+        [Theory]
+        [InlineData("GameData.dat")]
+        [InlineData("steam_autocloud.vdf")]
+        public void NinjaGaiden4_OtherSteamFiles_AreLeftAlone(string path)
+        {
+            Assert.Equal(Outcome.NoTranslation, NinjaGaiden4().ToXbox(path).Outcome);
+        }
+
+        #endregion
     }
 }
