@@ -1,5 +1,5 @@
 ﻿{
-  "Version": "2027-01-01",
+  "Version": "2027-01-01B",
   "GameInfo": [
     {
       "PackageName": "7904SEGAEuropeLtd.TwoPointHospital-GamePass_zs7esxpzd8d5c",
@@ -685,6 +685,27 @@
       ]
     },
     {
+      "Name": "NINJA GAIDEN 4",
+      "PackageName": "Microsoft.TOROretail_8wekyb3d8bbwe",
+      "BaseNonXboxSaveLocation": "%LOCALAPPDATA%\\NINJAGAIDEN4\\",
+      "FileTranslations": [
+        {
+          "NonXboxFilename": "SlotData_${Slot}\\.dat",
+          "XboxFileID": "SlotData_${Slot}\\.dat",
+          "ContainerName1": "NINJAGAIDEN4",
+          "ContainerName2": "NINJAGAIDEN4",
+          "NamedRegexGroups": [ "(?<Slot>[0-9]+)" ]
+        },
+        {
+          "NonXboxFilename": "SystemData\\.vdf",
+          "XboxFileID": "GameData\\.dat",
+          "ContainerName1": "NINJAGAIDEN4",
+          "ContainerName2": "NINJAGAIDEN4",
+          "NamedRegexGroups": []
+        }
+      ]
+    },
+    {
       "Name": "The Outer Worlds 2",
       "PackageName": "Microsoft.OE-Arkansas_8wekyb3d8bbwe",
       "BaseNonXboxSaveLocation": "%USERPROFILE%\\Saved Games\\TheOuterWorlds2\\",
@@ -733,7 +754,6 @@
     { "Name": "Kunitsu-Gami: Path of the Goddess", "PackageName": "F024294D.Kunitsu-Gami_8fty0by30jkny", "Direction": "FromXbox", "Text": "The Steam version reports \"Failed to load system saved data\" for a save copied from Game Pass (#156)." },
     { "Name": "Like a Dragon: Pirate Yakuza in Hawaii", "PackageName": "SEGAofAmericaInc.s1b05f489rw_s751p9cej88mt", "Direction": "FromXbox", "Text": "The Steam version loaded none of the saves copied from Game Pass, and an earlier copy gave a black screen (#326)." },
     { "Name": "Monster Hunter Rise", "PackageName": "F024294D.50755C2F12831_8fty0by30jkny", "Text": "The game hangs on loading a copied save, or calls it corrupt (#34)." },
-    { "Name": "NINJA GAIDEN 4", "PackageName": "Microsoft.TOROretail_8wekyb3d8bbwe", "Direction": "FromXbox", "Text": "The Steam version does not load a save copied from Game Pass, and starts again at the tutorial, also with Steam Cloud turned off (#417)." },
     { "Name": "One Piece: Pirate Warriors 4", "PackageName": "NAMCOBANDAIGamesInc.ONEPIECEPIRATEWARRIORS4Windows_gdy2aq6ez762w", "Direction": "FromXbox", "Text": "The Steam version reports a save copied from Game Pass as corrupt, because its saves are encrypted and the Game Pass ones are not. One player got it to load by converting it first, a step this tool does not do (#340)." },
     { "Name": "Palworld", "PackageName": "PocketpairInc.Palworld_ad4psfrxyesvt", "Direction": "FromXbox", "Text": "The Steam version finds worlds copied from Game Pass in its own world folder, and calls them corrupted (#286)." },
     { "Name": "Persona 3 Reload", "PackageName": "SEGAofAmericaInc.L0cb6b3aea_s751p9cej88mt", "Direction": "ToXbox", "Text": "Steam saves copied to Game Pass show up as empty slots (#165)." },
